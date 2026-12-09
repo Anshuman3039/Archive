@@ -72,14 +72,4 @@ Open `http://localhost:5173` to read your published articles.
 
 ---
 
-## Production Deployment (Neon + Render + Vercel)
 
-1. **Neon (Database)**: Create a PostgreSQL project on [Neon](https://neon.tech) and copy the `DATABASE_URL`.
-2. **Render (Backend)**:
-   - Root Directory: `backend`
-   - Build Command: `pip install -r requirements.txt && python manage.py collectstatic --noinput && python manage.py migrate`
-   - Start Command: `python manage.py migrate --noinput && (python manage.py createsuperuser --noinput || true) && gunicorn config.wsgi:application`
-   - Environment Variables: `DATABASE_URL`, `DJANGO_DEBUG=False`, `DJANGO_SECRET_KEY`, `DJANGO_CORS_ORIGINS`, `DJANGO_SUPERUSER_USERNAME`, `DJANGO_SUPERUSER_EMAIL`, `DJANGO_SUPERUSER_PASSWORD`
-3. **Vercel (Frontend)**:
-   - Root Directory: `frontend`
-   - Environment Variable: `VITE_API_URL=https://your-backend.onrender.com`
