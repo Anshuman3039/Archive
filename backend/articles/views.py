@@ -193,7 +193,9 @@ def studio_delete(request, slug):
     return redirect('studio_list')
 
 
-ALLOWED_IMAGE_EXTS = {'.jpg', '.jpeg', '.png', '.webp', '.gif'}
+ALLOWED_IMAGE_EXTS = {
+    '.jpg', '.jpeg', '.png', '.webp', '.gif', '.avif', '.svg', '.jfif', '.bmp', '.heic', '.heif', '.tif', '.tiff',
+}
 
 
 @login_required(login_url='/admin/login/')
@@ -204,8 +206,11 @@ def studio_upload_image(request):
         return JsonResponse({'error': 'No image file provided.'}, status=400)
 
     ext = os.path.splitext(uploaded.name)[1].lower()
-    if ext not in ALLOWED_IMAGE_EXTS:
-        return JsonResponse({'error': 'Unsupported image format.'}, status=400)
+    content_type = (uploaded.content_type or '').lower()
+    if ext not in ALLOWED_IMAGE_EXTS and not content_type.startswith('image/'):
+        return JsonResponse({'error': f'Unsupported image format ({ext or content_type}).'}, status=400)
+    if not ext and '/' in content_type:
+        ext = '.' + content_type.split('/', 1)[1].split('+', 1)[0]
 
     upload_dir = os.path.join(settings.MEDIA_ROOT, 'uploads')
     storage = FileSystemStorage(location=upload_dir, base_url=f'{settings.MEDIA_URL}uploads/')
