@@ -220,15 +220,25 @@ def studio_upload_image(request):
     if not ext and '/' in content_type:
         ext = '.' + content_type.split('/', 1)[1].split('+', 1)[0]
 
-    if os.environ.get('CLOUDINARY_URL'):
-        import cloudinary.uploader
+    cloudinary_url = (os.environ.get('CLOUDINARY_URL') or '').strip()
+    if cloudinary_url.startswith('CLOUDINARY_URL='):
+        cloudinary_url = cloudinary_url.split('=', 1)[1].strip()
+        os.environ['CLOUDINARY_URL'] = cloudinary_url
 
-        result = cloudinary.uploader.upload(
-            uploaded,
-            folder='archive/uploads',
-            resource_type='image',
-        )
-        return JsonResponse({'url': result['secure_url']})
+    if cloudinary_url:
+        try:
+            import cloudinary
+            import cloudinary.uploader
+
+            cloudinary.config(cloudinary_url=cloudinary_url)
+            result = cloudinary.uploader.upload(
+                uploaded,
+                folder='archive/uploads',
+                resource_type='image',
+            )
+            return JsonResponse({'url': result['secure_url']})
+        except Exception as exc:
+            return JsonResponse({'error': f'Cloudinary upload failed: {exc}'}, status=500)
 
     upload_dir = os.path.join(settings.MEDIA_ROOT, 'uploads')
     storage = FileSystemStorage(location=upload_dir, base_url=f'{settings.MEDIA_URL}uploads/')
