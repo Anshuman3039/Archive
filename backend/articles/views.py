@@ -220,6 +220,16 @@ def studio_upload_image(request):
     if not ext and '/' in content_type:
         ext = '.' + content_type.split('/', 1)[1].split('+', 1)[0]
 
+    if os.environ.get('CLOUDINARY_URL'):
+        import cloudinary.uploader
+
+        result = cloudinary.uploader.upload(
+            uploaded,
+            folder='archive/uploads',
+            resource_type='image',
+        )
+        return JsonResponse({'url': result['secure_url']})
+
     upload_dir = os.path.join(settings.MEDIA_ROOT, 'uploads')
     storage = FileSystemStorage(location=upload_dir, base_url=f'{settings.MEDIA_URL}uploads/')
     filename = f'{uuid.uuid4().hex[:12]}{ext}'
@@ -232,7 +242,28 @@ def studio_documents(request):
     if request.method == 'POST':
         form = DocumentForm(request.POST, request.FILES)
         if form.is_valid():
-            form.save()
+            uploaded_file = request.FILES.get('file')
+            if uploaded_file and os.environ.get('CLOUDINARY_URL'):
+                import cloudinary.uploader
+
+                result = cloudinary.uploader.upload(
+                    uploaded_file,
+                    folder='archive/documents',
+                    resource_type='auto',
+                    use_filename=True,
+                )
+                doc = form.save(commit=False)
+                doc.file = None
+                doc.remote_url = result['secure_url']
+                doc.original_name = uploaded_file.name
+                doc.file_size_bytes = uploaded_file.size
+                doc.save()
+            else:
+                doc = form.save(commit=False)
+                if uploaded_file:
+                    doc.original_name = uploaded_file.name
+                    doc.file_size_bytes = uploaded_file.size
+                doc.save()
             return redirect('studio_documents')
     else:
         form = DocumentForm()

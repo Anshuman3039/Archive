@@ -77,4 +77,4 @@ class DocumentSerializer(serializers.ModelSerializer):
         ]
 
     def get_file_url(self, obj):
-        return obj.file.url if obj.file else ''
+        return obj.download_url
