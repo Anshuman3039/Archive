@@ -12,14 +12,22 @@ from rest_framework import viewsets
 
 from .forms import ArticleForm, DocumentForm
 from .models import Article, Document
-from .serializers import ArticleSerializer, DocumentSerializer
+from .serializers import ArticleListSerializer, ArticleSerializer, DocumentSerializer
+
+
+def health_check(request):
+    return JsonResponse({'status': 'ok'})
 
 
 class ArticleViewSet(viewsets.ReadOnlyModelViewSet):
     """Public read-only API for published articles."""
 
-    serializer_class = ArticleSerializer
     lookup_field = 'slug'
+
+    def get_serializer_class(self):
+        if self.action == 'list':
+            return ArticleListSerializer
+        return ArticleSerializer
 
     def get_queryset(self):
         queryset = Article.objects.filter(status=Article.STATUS_PUBLISHED).filter(

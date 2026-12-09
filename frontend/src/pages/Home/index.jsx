@@ -1,13 +1,14 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { fetchArticles, resolveMediaUrl } from '../../api/articles';
+import { fetchArticles, getCachedArticles, resolveMediaUrl } from '../../api/articles';
 import ArticleCard, { formatEditorialDate } from '../../components/ArticleCard';
 import { stripMarkdown } from '../../components/MarkdownRenderer';
 
 export default function Home() {
-  const [articles, setArticles] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const cached = getCachedArticles();
+  const [articles, setArticles] = useState(() => cached || []);
+  const [loading, setLoading] = useState(() => !cached);
   const [error, setError] = useState('');
 
   useEffect(() => {
@@ -47,8 +48,16 @@ export default function Home() {
       <section className="pt-28 pb-16 md:pt-36 md:pb-20 px-6 md:px-12 border-b border-[#171717]/10">
         <div className="max-w-7xl mx-auto">
           {loading && (
-            <div className="py-20 text-center font-sans text-sm text-[#6B6B6B] tracking-wide">
-              Loading featured dispatch...
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center animate-pulse">
+              <div className="lg:col-span-7 aspect-[16/10] bg-[#171717]/10" />
+              <div className="lg:col-span-5 space-y-4">
+                <div className="h-3 w-36 bg-[#171717]/10" />
+                <div className="h-10 w-full bg-[#171717]/10" />
+                <div className="h-10 w-3/4 bg-[#171717]/10" />
+                <div className="h-4 w-full bg-[#171717]/8 mt-4" />
+                <div className="h-4 w-5/6 bg-[#171717]/8" />
+                <div className="h-10 w-36 bg-[#171717]/15 mt-6" />
+              </div>
             </div>
           )}
 
@@ -72,6 +81,7 @@ export default function Home() {
                 <img
                   src={resolveMediaUrl(spotlight.cover_image_url) || '/images/hero-slide-1.jpg'}
                   alt={spotlight.cover_image_description || spotlight.title}
+                  fetchPriority="high"
                   className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
                 />
               </Link>

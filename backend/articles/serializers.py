@@ -2,6 +2,31 @@ from rest_framework import serializers
 from .models import Article, Document
 
 
+class ArticleListSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Article
+        fields = [
+            'id',
+            'title',
+            'slug',
+            'subtitle',
+            'excerpt',
+            'category',
+            'tags',
+            'series_name',
+            'series_order',
+            'author',
+            'cover_image_url',
+            'cover_image_description',
+            'read_time_minutes',
+            'status',
+            'featured',
+            'is_spotlight',
+            'created_at',
+            'published_at',
+        ]
+
+
 class ArticleSerializer(serializers.ModelSerializer):
     class Meta:
         model = Article

@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { fetchArticle, fetchArticles, resolveMediaUrl } from '../../api/articles';
+import { fetchArticle, fetchArticles, getCachedArticle, resolveMediaUrl } from '../../api/articles';
 import ArticleCard, { formatEditorialDate } from '../../components/ArticleCard';
 import MarkdownRenderer, { extractHeadings } from '../../components/MarkdownRenderer';
 import { useBookmarks } from '../../hooks/useBookmarks';
@@ -36,14 +36,15 @@ const THEMES = {
 export default function ArticleDetailPage() {
   const { slug } = useParams();
   const { isBookmarked, toggleBookmark } = useBookmarks();
-  const [article, setArticle] = useState(null);
+  const cachedInitial = getCachedArticle(slug);
+  const [article, setArticle] = useState(() => cachedInitial);
   const [related, setRelated] = useState([]);
   const [seriesItems, setSeriesItems] = useState([]);
   const [progress, setProgress] = useState(0);
   const [theme, setTheme] = useState(() => localStorage.getItem('archive_reading_theme') || 'ivory');
   const [fontSize, setFontSize] = useState(() => localStorage.getItem('archive_reading_size') || 'md');
   const [copiedType, setCopiedType] = useState('');
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(() => !cachedInitial);
   const [error, setError] = useState('');
 
   useEffect(() => {
@@ -65,7 +66,13 @@ export default function ArticleDetailPage() {
 
   useEffect(() => {
     let active = true;
-    setLoading(true);
+    const cached = getCachedArticle(slug);
+    if (cached) {
+      setArticle(cached);
+      setLoading(false);
+    } else {
+      setLoading(true);
+    }
     setSeriesItems([]);
     window.scrollTo(0, 0);
     fetchArticle(slug)

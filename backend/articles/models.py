@@ -54,12 +54,12 @@ class Article(models.Model):
     cover_image_description = models.CharField(max_length=400, blank=True)
     cover_image_credit = models.CharField(max_length=300, blank=True)
     read_time_minutes = models.PositiveIntegerField(default=1)
-    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default=STATUS_DRAFT)
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default=STATUS_DRAFT, db_index=True)
     featured = models.BooleanField(default=False)
     is_spotlight = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
-    published_at = models.DateTimeField(null=True, blank=True)
+    published_at = models.DateTimeField(null=True, blank=True, db_index=True)
 
     class Meta:
         ordering = ['-published_at', '-created_at']

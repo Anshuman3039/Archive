@@ -2,6 +2,8 @@ import { FALLBACK_ARTICLES } from '../data/fallbackArticles';
 
 const API_ORIGIN = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '');
 const API_BASE = `${API_ORIGIN}/api/articles`;
+const LIST_CACHE_KEY = 'archive_articles_cache_v1';
+const DETAIL_CACHE_PREFIX = 'archive_article_cache_v1_';
 
 export function resolveMediaUrl(url) {
   if (!url) return '';
@@ -11,26 +13,31 @@ export function resolveMediaUrl(url) {
   return url;
 }
 
+export function getCachedArticles() {
+  try {
+    const raw = localStorage.getItem(LIST_CACHE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
+export function getCachedArticle(slug) {
+  try {
+    const raw = localStorage.getItem(`${DETAIL_CACHE_PREFIX}${slug}`);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
+
 async function handleResponse(res) {
   if (!res.ok) {
     throw new Error(`Request failed (${res.status})`);
   }
   return res.json();
-}
-
-function filterFallback({ category, search } = {}) {
-  return FALLBACK_ARTICLES.filter((item) => {
-    if (item.status !== 'published') return false;
-    if (category && category !== 'All' && item.category.toLowerCase() !== category.toLowerCase()) {
-      return false;
-    }
-    if (search) {
-      const q = search.toLowerCase();
-      const hay = `${item.title} ${item.subtitle} ${item.excerpt} ${item.content} ${item.author}`.toLowerCase();
-      if (!hay.includes(q)) return false;
-    }
-    return true;
-  });
 }
 
 export async function fetchArticles({ category, tag, series, search } = {}) {
@@ -46,7 +53,13 @@ export async function fetchArticles({ category, tag, series, search } = {}) {
     if (!res.ok && res.status >= 500) {
       return [];
     }
-    return await handleResponse(res);
+    const data = await handleResponse(res);
+    if (!query && Array.isArray(data)) {
+      try {
+        localStorage.setItem(LIST_CACHE_KEY, JSON.stringify(data));
+      } catch {}
+    }
+    return data;
   } catch {
     return [];
   }
@@ -59,8 +72,14 @@ export async function fetchArticle(slug) {
       const found = FALLBACK_ARTICLES.find((a) => a.slug === slug && a.status === 'published');
       if (found) return found;
     }
-    return await handleResponse(res);
+    const data = await handleResponse(res);
+    try {
+      localStorage.setItem(`${DETAIL_CACHE_PREFIX}${slug}`, JSON.stringify(data));
+    } catch {}
+    return data;
   } catch {
+    const cached = getCachedArticle(slug);
+    if (cached) return cached;
     const found = FALLBACK_ARTICLES.find((a) => a.slug === slug && a.status === 'published');
     if (found) return found;
     throw new Error('Article not found');
