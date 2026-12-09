@@ -1,0 +1,191 @@
+import os
+import uuid
+from django.conf import settings
+from django.contrib.auth.decorators import login_required
+from django.core.files.storage import FileSystemStorage
+from django.db.models import Q
+from django.http import JsonResponse
+from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
+from django.views.decorators.http import require_POST
+from rest_framework import viewsets
+
+from .forms import ArticleForm
+from .models import Article
+from .serializers import ArticleSerializer
+
+
+class ArticleViewSet(viewsets.ReadOnlyModelViewSet):
+    """Public read-only API for published articles."""
+
+    serializer_class = ArticleSerializer
+    lookup_field = 'slug'
+
+    def get_queryset(self):
+        queryset = Article.objects.filter(status=Article.STATUS_PUBLISHED).filter(
+            Q(published_at__isnull=True) | Q(published_at__lte=timezone.now())
+        )
+        category_param = self.request.query_params.get('category')
+        tag_param = self.request.query_params.get('tag')
+        series_param = self.request.query_params.get('series')
+        search_param = self.request.query_params.get('search')
+        featured_param = self.request.query_params.get('featured')
+
+        if category_param and category_param.lower() != 'all':
+            queryset = queryset.filter(category__iexact=category_param)
+
+        if tag_param:
+            queryset = queryset.filter(tags__icontains=tag_param.strip())
+
+        if series_param:
+            queryset = queryset.filter(series_name__iexact=series_param.strip()).order_by('series_order', 'published_at')
+
+        if featured_param == 'true':
+            queryset = queryset.filter(featured=True)
+
+        if search_param:
+            queryset = queryset.filter(
+                Q(title__icontains=search_param)
+                | Q(subtitle__icontains=search_param)
+                | Q(excerpt__icontains=search_param)
+                | Q(content__icontains=search_param)
+                | Q(author__icontains=search_param)
+            )
+
+        return queryset
+
+
+@login_required(login_url='/admin/login/')
+def studio_list(request):
+    status_filter = request.GET.get('status', 'all')
+    all_articles = Article.objects.all()
+    articles = all_articles
+    if status_filter in (Article.STATUS_DRAFT, Article.STATUS_PUBLISHED):
+        articles = all_articles.filter(status=status_filter)
+
+    now = timezone.now()
+    published_count = all_articles.filter(
+        status=Article.STATUS_PUBLISHED
+    ).filter(Q(published_at__isnull=True) | Q(published_at__lte=now)).count()
+    scheduled_count = all_articles.filter(
+        status=Article.STATUS_PUBLISHED, published_at__gt=now
+    ).count()
+    draft_count = all_articles.filter(status=Article.STATUS_DRAFT).count()
+    total_words = sum(len((a.content or '').split()) for a in all_articles)
+
+    return render(
+        request,
+        'articles/studio_list.html',
+        {
+            'articles': articles,
+            'status_filter': status_filter,
+            'now': now,
+            'stats': {
+                'total': all_articles.count(),
+                'published': published_count,
+                'scheduled': scheduled_count,
+                'drafts': draft_count,
+                'total_words': total_words,
+            },
+        },
+    )
+
+
+@login_required(login_url='/admin/login/')
+def studio_write(request):
+    if request.method == 'POST':
+        form = ArticleForm(request.POST)
+        if form.is_valid():
+            article = form.save(commit=False)
+            action = request.POST.get('action', 'draft')
+            article.status = (
+                Article.STATUS_PUBLISHED if action == 'publish' else Article.STATUS_DRAFT
+            )
+            if article.status == Article.STATUS_PUBLISHED and not article.published_at:
+                article.published_at = timezone.now()
+            article.save()
+            return redirect('studio_list')
+    else:
+        form = ArticleForm()
+
+    return render(
+        request,
+        'articles/studio_editor.html',
+        {
+            'form': form,
+            'is_editing': False,
+            'article': None,
+        },
+    )
+
+
+@login_required(login_url='/admin/login/')
+def studio_edit(request, slug):
+    article = get_object_or_404(Article, slug=slug)
+    if request.method == 'POST':
+        form = ArticleForm(request.POST, instance=article)
+        if form.is_valid():
+            updated = form.save(commit=False)
+            action = request.POST.get('action', 'draft')
+            updated.status = (
+                Article.STATUS_PUBLISHED if action == 'publish' else Article.STATUS_DRAFT
+            )
+            if updated.status == Article.STATUS_PUBLISHED and not updated.published_at:
+                updated.published_at = timezone.now()
+            updated.save()
+            return redirect('studio_list')
+    else:
+        form = ArticleForm(instance=article)
+
+    return render(
+        request,
+        'articles/studio_editor.html',
+        {
+            'form': form,
+            'is_editing': True,
+            'article': article,
+        },
+    )
+
+
+@login_required(login_url='/admin/login/')
+@require_POST
+def studio_toggle_publish(request, slug):
+    article = get_object_or_404(Article, slug=slug)
+    if article.status == Article.STATUS_PUBLISHED:
+        article.status = Article.STATUS_DRAFT
+    else:
+        article.status = Article.STATUS_PUBLISHED
+        if not article.published_at:
+            article.published_at = timezone.now()
+    article.save()
+    return redirect('studio_list')
+
+
+@login_required(login_url='/admin/login/')
+@require_POST
+def studio_delete(request, slug):
+    article = get_object_or_404(Article, slug=slug)
+    article.delete()
+    return redirect('studio_list')
+
+
+ALLOWED_IMAGE_EXTS = {'.jpg', '.jpeg', '.png', '.webp', '.gif'}
+
+
+@login_required(login_url='/admin/login/')
+@require_POST
+def studio_upload_image(request):
+    uploaded = request.FILES.get('image')
+    if not uploaded:
+        return JsonResponse({'error': 'No image file provided.'}, status=400)
+
+    ext = os.path.splitext(uploaded.name)[1].lower()
+    if ext not in ALLOWED_IMAGE_EXTS:
+        return JsonResponse({'error': 'Unsupported image format.'}, status=400)
+
+    upload_dir = os.path.join(settings.MEDIA_ROOT, 'uploads')
+    storage = FileSystemStorage(location=upload_dir, base_url=f'{settings.MEDIA_URL}uploads/')
+    filename = f'{uuid.uuid4().hex[:12]}{ext}'
+    saved_name = storage.save(filename, uploaded)
+    return JsonResponse({'url': storage.url(saved_name)})

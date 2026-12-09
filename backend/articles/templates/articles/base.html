@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{% block title %}Django Editorial Studio{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              serif: ['"DM Serif Display"', 'serif'],
+              sans: ['Inter', 'sans-serif'],
+            },
+          },
+        },
+      };
+    </script>
+  </head>
+  <body class="bg-[#F7F4EE] text-[#171717] font-sans antialiased min-h-screen flex flex-col">
+    <header class="border-b border-[#171717]/10 bg-[#F7F4EE]/95 sticky top-0 z-30">
+      <div class="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
+        <div class="flex items-center gap-6">
+          <a href="{% url 'studio_list' %}" class="inline-flex items-center gap-2.5 font-serif text-2xl tracking-[0.08em] text-[#171717]">
+            <svg viewBox="0 0 96 96" class="w-6 h-6 text-[#B94E14]" aria-hidden="true">
+              <rect x="24" y="8" width="48" height="6" rx="3" fill="currentColor" fill-opacity="0.35" />
+              <rect x="16" y="18" width="64" height="6" rx="3" fill="currentColor" fill-opacity="0.6" />
+              <rect x="8" y="30" width="80" height="18" rx="5" fill="currentColor" />
+              <path fill-rule="evenodd" fill="currentColor" d="M19 52h58a5 5 0 0 1 5 5v26a5 5 0 0 1-5 5H19a5 5 0 0 1-5-5V57a5 5 0 0 1 5-5zM39.5 64h17a3.5 3.5 0 0 1 0 7h-17a3.5 3.5 0 0 1 0-7z" />
+            </svg>
+            <span>STUDIO</span>
+          </a>
+          <span class="hidden sm:inline-block text-[10px] font-sans uppercase tracking-[0.22em] text-[#E8752A] font-semibold">
+            Private Django Backend
+          </span>
+        </div>
+
+        <nav class="flex items-center gap-6 text-xs uppercase tracking-[0.18em]">
+          <a href="{% url 'studio_list' %}" class="hover:text-[#E8752A] transition-colors">Articles</a>
+          <a href="{% url 'studio_write' %}" class="hover:text-[#E8752A] transition-colors">Write</a>
+          <a href="/admin/" class="text-[#6B6B6B] hover:text-[#171717] transition-colors">Admin</a>
+          <a
+            href="http://localhost:5173"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="border border-[#171717]/20 px-3 py-1.5 hover:border-[#E8752A] hover:text-[#E8752A] transition-colors"
+          >
+            View Reader Site ↗
+          </a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="flex-1 max-w-6xl w-full mx-auto px-6 py-12">
+      {% block content %}{% endblock %}
+    </main>
+  </body>
+</html>

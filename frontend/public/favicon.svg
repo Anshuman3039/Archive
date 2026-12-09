@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">
+  <rect width="96" height="96" rx="22" fill="#1A1A1A" />
+  <g transform="translate(14, 14) scale(0.71)" color="#E8742C">
+    <rect x="24" y="8" width="48" height="6" rx="3" fill="currentColor" fill-opacity="0.4" />
+    <rect x="16" y="18" width="64" height="6" rx="3" fill="currentColor" fill-opacity="0.65" />
+    <rect x="8" y="30" width="80" height="18" rx="5" fill="currentColor" />
+    <path
+      fill-rule="evenodd"
+      fill="currentColor"
+      d="M19 52h58a5 5 0 0 1 5 5v26a5 5 0 0 1-5 5H19a5 5 0 0 1-5-5V57a5 5 0 0 1 5-5zM39.5 64h17a3.5 3.5 0 0 1 0 7h-17a3.5 3.5 0 0 1 0-7z"
+    />
+  </g>
+</svg>

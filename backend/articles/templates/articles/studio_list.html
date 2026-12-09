@@ -1,0 +1,151 @@
+{% extends "articles/base.html" %}
+
+{% block title %}Editorial Studio — Articles{% endblock %}
+
+{% block content %}
+  <div class="border-b border-[#171717]/10 pb-8 mb-8 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+    <div>
+      <span class="text-[10px] font-bold text-[#E8752A] uppercase tracking-[0.28em] block mb-2">
+        Personal Writing Desk
+      </span>
+      <h1 class="font-serif text-4xl md:text-5xl text-[#171717] font-normal">
+        Drafts &amp; Publications
+      </h1>
+    </div>
+
+    <a
+      href="{% url 'studio_write' %}"
+      class="bg-[#171717] text-[#F7F4EE] hover:bg-[#E8752A] transition-colors px-6 py-3 text-xs font-semibold uppercase tracking-[0.2em]"
+    >
+      + New Article
+    </a>
+  </div>
+
+  <!-- Writing Stats Strip -->
+  <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+    <div class="border border-[#171717]/10 bg-white/60 p-4">
+      <span class="text-[10px] uppercase tracking-[0.2em] text-[#6B6B6B] block mb-1">Published</span>
+      <span class="font-serif text-3xl text-[#171717]">{{ stats.published }}</span>
+    </div>
+    <div class="border border-[#171717]/10 bg-white/60 p-4">
+      <span class="text-[10px] uppercase tracking-[0.2em] text-[#6B6B6B] block mb-1">Drafts</span>
+      <span class="font-serif text-3xl text-[#171717]">{{ stats.drafts }}</span>
+    </div>
+    <div class="border border-[#171717]/10 bg-white/60 p-4">
+      <span class="text-[10px] uppercase tracking-[0.2em] text-[#6B6B6B] block mb-1">Scheduled</span>
+      <span class="font-serif text-3xl text-[#E8752A]">{{ stats.scheduled }}</span>
+    </div>
+    <div class="border border-[#171717]/10 bg-white/60 p-4">
+      <span class="text-[10px] uppercase tracking-[0.2em] text-[#6B6B6B] block mb-1">Total Words</span>
+      <span class="font-serif text-3xl text-[#171717]">{{ stats.total_words }}</span>
+    </div>
+  </div>
+
+  <div class="flex gap-2 mb-8">
+    <a
+      href="?status=all"
+      class="px-4 py-2 text-[11px] uppercase tracking-[0.18em] border {% if status_filter == 'all' %}bg-[#171717] text-[#F7F4EE] border-[#171717]{% else %}text-[#6B6B6B] border-[#171717]/15 hover:border-[#E8752A]{% endif %}"
+    >
+      All
+    </a>
+    <a
+      href="?status=published"
+      class="px-4 py-2 text-[11px] uppercase tracking-[0.18em] border {% if status_filter == 'published' %}bg-[#171717] text-[#F7F4EE] border-[#171717]{% else %}text-[#6B6B6B] border-[#171717]/15 hover:border-[#E8752A]{% endif %}"
+    >
+      Published
+    </a>
+    <a
+      href="?status=draft"
+      class="px-4 py-2 text-[11px] uppercase tracking-[0.18em] border {% if status_filter == 'draft' %}bg-[#171717] text-[#F7F4EE] border-[#171717]{% else %}text-[#6B6B6B] border-[#171717]/15 hover:border-[#E8752A]{% endif %}"
+    >
+      Drafts
+    </a>
+  </div>
+
+  {% if articles %}
+    <div class="divide-y divide-[#171717]/10 border-t border-b border-[#171717]/10">
+      {% for article in articles %}
+        <div class="py-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div class="space-y-1.5 max-w-2xl">
+            <div class="flex items-center gap-3 text-[10px] uppercase tracking-[0.2em]">
+              {% if article.status == 'published' and article.published_at and article.published_at > now %}
+                <span class="px-2 py-0.5 font-bold bg-[#243B6B]/10 text-[#243B6B]">
+                  Scheduled
+                </span>
+              {% else %}
+                <span class="px-2 py-0.5 font-bold {% if article.status == 'published' %}bg-[#16734A]/10 text-[#16734A]{% else %}bg-[#E8752A]/15 text-[#E8752A]{% endif %}">
+                  {{ article.status }}
+                </span>
+              {% endif %}
+              <span class="text-[#6B6B6B]">{{ article.category }}</span>
+              <span class="text-[#6B6B6B]">•</span>
+              <span class="text-[#6B6B6B]">{{ article.read_time_minutes }} min read</span>
+            </div>
+
+            <a
+              href="{% url 'studio_edit' article.slug %}"
+              class="block font-serif text-2xl text-[#171717] hover:text-[#E8752A] transition-colors"
+            >
+              {{ article.title }}
+            </a>
+            <p class="text-xs text-[#6B6B6B]">
+              By {{ article.author }}
+              {% if article.published_at %} • Published {{ article.published_at|date:"M j, Y" }}{% endif %}
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3">
+            {% if article.status == 'published' %}
+              <a
+                href="http://localhost:5173/articles/{{ article.slug }}"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="px-3 py-1.5 text-[11px] uppercase tracking-[0.16em] text-[#6B6B6B] hover:text-[#E8752A]"
+              >
+                Read ↗
+              </a>
+            {% endif %}
+            <a
+              href="{% url 'studio_edit' article.slug %}"
+              class="px-3.5 py-1.5 text-[11px] uppercase tracking-[0.16em] border border-[#171717]/20 hover:border-[#E8752A]"
+            >
+              Edit
+            </a>
+            <form method="post" action="{% url 'studio_toggle_publish' article.slug %}">
+              {% csrf_token %}
+              <button
+                type="submit"
+                class="px-3.5 py-1.5 text-[11px] uppercase tracking-[0.16em] bg-[#171717] text-[#F7F4EE] hover:bg-[#E8752A] transition-colors"
+              >
+                {% if article.status == 'published' %}Unpublish{% else %}Publish{% endif %}
+              </button>
+            </form>
+            <form
+              method="post"
+              action="{% url 'studio_delete' article.slug %}"
+              onsubmit="return confirm('Delete this article permanently?');"
+            >
+              {% csrf_token %}
+              <button
+                type="submit"
+                class="px-3 py-1.5 text-[11px] uppercase tracking-[0.16em] text-[#6B6B6B] hover:text-red-700"
+              >
+                Delete
+              </button>
+            </form>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="py-12 text-center border border-[#171717]/10 bg-white/40 p-8">
+      <p class="font-serif text-2xl text-[#171717] mb-2">No articles yet</p>
+      <a
+        href="{% url 'studio_write' %}"
+        class="inline-block mt-3 text-xs uppercase tracking-[0.2em] text-[#E8752A] border-b border-[#E8752A] pb-0.5"
+      >
+        Write your first article →
+      </a>
+    </div>
+  {% endif %}
+{% endblock %}
