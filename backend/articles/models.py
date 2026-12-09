@@ -1,4 +1,5 @@
 import math
+import os
 import re
 from django.db import models
 from django.utils import timezone
@@ -90,3 +91,43 @@ class Article(models.Model):
 
     def __str__(self):
         return f'{self.title} ({self.status})'
+
+
+class Document(models.Model):
+    title = models.CharField(max_length=255)
+    description = models.TextField(blank=True)
+    file = models.FileField(upload_to='documents/')
+    category = models.CharField(max_length=80, blank=True, default='Document')
+    is_published = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-created_at']
+
+    @property
+    def file_name(self):
+        return os.path.basename(self.file.name) if self.file else ''
+
+    @property
+    def file_extension(self):
+        if not self.file:
+            return ''
+        ext = os.path.splitext(self.file.name)[1].lstrip('.').upper()
+        return ext or 'FILE'
+
+    @property
+    def file_size_display(self):
+        if not self.file:
+            return ''
+        try:
+            size = self.file.size
+        except Exception:
+            return ''
+        if size < 1024:
+            return f'{size} B'
+        if size < 1024 * 1024:
+            return f'{size / 1024:.1f} KB'
+        return f'{size / (1024 * 1024):.1f} MB'
+
+    def __str__(self):
+        return self.title

@@ -213,18 +213,24 @@
         <label class="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#6B6B6B]">
           Article Body * (Markdown supported)
         </label>
-        <div class="flex flex-wrap items-center gap-1.5 bg-white/90 border border-[#171717]/15 px-2 py-1">
-          <button type="button" onclick="insertMd('\n## ', '', 'Section Heading')" class="px-2 py-1 text-[11px] hover:text-[#E8752A]">H2</button>
-          <button type="button" onclick="insertMd('\n### ', '', 'Subheading')" class="px-2 py-1 text-[11px] hover:text-[#E8752A]">H3</button>
-          <button type="button" onclick="insertMd('**', '**', 'bold text')" class="px-2 py-1 text-[11px] hover:text-[#E8752A]">Bold</button>
-          <button type="button" onclick="insertMd('*', '*', 'italic text')" class="px-2 py-1 text-[11px] hover:text-[#E8752A]">Italic</button>
-          <button type="button" onclick="insertMd('\n> ', '', 'Pull quote...')" class="px-2 py-1 text-[11px] hover:text-[#E8752A]">Quote</button>
-          <button type="button" onclick="insertMd('\n- ', '', 'List item')" class="px-2 py-1 text-[11px] hover:text-[#E8752A]">List</button>
-          <button type="button" onclick="insertMd('[', '](https://example.com)', 'link text')" class="px-2 py-1 text-[11px] hover:text-[#E8752A]">Link</button>
-          <button type="button" onclick="openImageModal()" class="px-2 py-1 text-[11px] font-semibold text-[#E8752A] hover:bg-[#E8752A]/10">+ Image</button>
-          <button type="button" onclick="openTableModal()" class="px-2 py-1 text-[11px] hover:text-[#E8752A]">Table</button>
-          <button type="button" onclick="insertFootnote()" title="Insert Footnote ([^1])" class="px-2 py-1 text-[11px] hover:text-[#E8752A]">Footnote</button>
-          <button type="button" onclick="insertMd('\n---\n', '', '')" class="px-2 py-1 text-[11px] hover:text-[#E8752A]">Divider</button>
+        <div class="flex items-center gap-2 w-full sm:w-auto">
+          <div class="lg:hidden inline-flex border border-[#171717]/15 bg-white/80 shrink-0">
+            <button type="button" id="tab-write-btn" onclick="setMobilePane('write')" class="px-3 py-1.5 text-[10px] uppercase tracking-[0.16em] bg-[#171717] text-[#F7F4EE]">Write</button>
+            <button type="button" id="tab-preview-btn" onclick="setMobilePane('preview')" class="px-3 py-1.5 text-[10px] uppercase tracking-[0.16em] text-[#6B6B6B]">Preview</button>
+          </div>
+          <div class="flex items-center gap-1 overflow-x-auto sm:flex-wrap bg-white/90 border border-[#171717]/15 px-2 py-1 flex-1 sm:flex-initial">
+            <button type="button" onclick="insertMd('\n## ', '', 'Section Heading')" class="shrink-0 px-2.5 py-1.5 text-[11px] hover:text-[#E8752A]">H2</button>
+            <button type="button" onclick="insertMd('\n### ', '', 'Subheading')" class="shrink-0 px-2.5 py-1.5 text-[11px] hover:text-[#E8752A]">H3</button>
+            <button type="button" onclick="insertMd('**', '**', 'bold text')" class="shrink-0 px-2.5 py-1.5 text-[11px] hover:text-[#E8752A]">Bold</button>
+            <button type="button" onclick="insertMd('*', '*', 'italic text')" class="shrink-0 px-2.5 py-1.5 text-[11px] hover:text-[#E8752A]">Italic</button>
+            <button type="button" onclick="insertMd('\n> ', '', 'Pull quote...')" class="shrink-0 px-2.5 py-1.5 text-[11px] hover:text-[#E8752A]">Quote</button>
+            <button type="button" onclick="insertMd('\n- ', '', 'List item')" class="shrink-0 px-2.5 py-1.5 text-[11px] hover:text-[#E8752A]">List</button>
+            <button type="button" onclick="insertMd('[', '](https://example.com)', 'link text')" class="shrink-0 px-2.5 py-1.5 text-[11px] hover:text-[#E8752A]">Link</button>
+            <button type="button" onclick="openImageModal()" class="shrink-0 px-2.5 py-1.5 text-[11px] font-semibold text-[#E8752A] hover:bg-[#E8752A]/10">+ Image</button>
+            <button type="button" onclick="openTableModal()" class="shrink-0 px-2.5 py-1.5 text-[11px] hover:text-[#E8752A]">Table</button>
+            <button type="button" onclick="insertFootnote()" title="Insert Footnote ([^1])" class="shrink-0 px-2.5 py-1.5 text-[11px] hover:text-[#E8752A]">Footnote</button>
+            <button type="button" onclick="insertMd('\n---\n', '', '')" class="shrink-0 px-2.5 py-1.5 text-[11px] hover:text-[#E8752A]">Divider</button>
+          </div>
         </div>
       </div>
 
@@ -235,10 +241,10 @@
           rows="18"
           required
           placeholder="## Opening Section&#10;&#10;Write your article in Markdown..."
-          class="w-full bg-white/80 border border-[#171717]/15 px-5 py-4 font-mono text-sm text-[#171717] leading-relaxed focus:outline-none focus:border-[#E8752A]"
+          class="w-full bg-white/80 border border-[#171717]/15 px-4 sm:px-5 py-4 font-mono text-sm text-[#171717] leading-relaxed focus:outline-none focus:border-[#E8752A]"
         >{{ form.content.value|default:'' }}</textarea>
 
-        <div class="bg-white/60 border border-[#171717]/15 p-6 max-h-[520px] overflow-y-auto">
+        <div id="preview-pane" class="hidden lg:block bg-white/60 border border-[#171717]/15 p-5 sm:p-6 max-h-[520px] overflow-y-auto">
           <div class="border-b border-[#171717]/10 pb-4 mb-5">
             <span id="preview-meta" class="text-[10px] font-bold uppercase tracking-[0.25em] text-[#E8752A] block mb-2"></span>
             <h2 id="preview-title" class="font-serif text-3xl text-[#171717] font-normal leading-tight"></h2>
@@ -388,6 +394,27 @@
 
     function setCover(url) {
       document.getElementById('id_cover_image_url').value = url;
+    }
+
+    function setMobilePane(mode) {
+      const previewPane = document.getElementById('preview-pane');
+      const writeBtn = document.getElementById('tab-write-btn');
+      const previewBtn = document.getElementById('tab-preview-btn');
+      if (mode === 'preview') {
+        contentEl.classList.add('hidden', 'lg:block');
+        previewPane.classList.remove('hidden');
+        previewBtn.classList.add('bg-[#171717]', 'text-[#F7F4EE]');
+        previewBtn.classList.remove('text-[#6B6B6B]');
+        writeBtn.classList.remove('bg-[#171717]', 'text-[#F7F4EE]');
+        writeBtn.classList.add('text-[#6B6B6B]');
+      } else {
+        contentEl.classList.remove('hidden', 'lg:block');
+        previewPane.classList.add('hidden');
+        writeBtn.classList.add('bg-[#171717]', 'text-[#F7F4EE]');
+        writeBtn.classList.remove('text-[#6B6B6B]');
+        previewBtn.classList.remove('bg-[#171717]', 'text-[#F7F4EE]');
+        previewBtn.classList.add('text-[#6B6B6B]');
+      }
     }
 
     async function uploadImageToBackend(file) {

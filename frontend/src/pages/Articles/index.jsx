@@ -79,13 +79,13 @@ export default function ArticlesPage() {
         </div>
 
         {/* Filters */}
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 mb-8">
-          <div className="flex flex-wrap gap-2">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5 mb-8">
+          <div className="flex gap-2 overflow-x-auto pb-2 sm:pb-0 sm:flex-wrap sm:overflow-visible -mx-1 px-1">
             {CATEGORIES.map((category) => (
               <button
                 key={category}
                 onClick={() => updateParam('category', category)}
-                className={`px-4 py-2 text-[11px] font-sans uppercase tracking-[0.18em] transition-colors border ${
+                className={`shrink-0 px-3.5 py-2 text-[11px] font-sans uppercase tracking-[0.18em] transition-colors border ${
                   selectedCategory === category
                     ? 'bg-[#171717] text-[#F7F4EE] border-[#171717]'
                     : 'bg-transparent text-[#6B6B6B] border-[#171717]/15 hover:border-[#E8752A] hover:text-[#E8752A]'

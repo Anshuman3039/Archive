@@ -42,12 +42,13 @@
           </span>
         </div>
 
-        <nav class="flex items-center gap-6 text-xs uppercase tracking-[0.18em]">
+        <nav class="hidden md:flex items-center gap-6 text-xs uppercase tracking-[0.18em]">
           <a href="{% url 'studio_list' %}" class="hover:text-[#E8752A] transition-colors">Articles</a>
           <a href="{% url 'studio_write' %}" class="hover:text-[#E8752A] transition-colors">Write</a>
+          <a href="{% url 'studio_documents' %}" class="hover:text-[#E8752A] transition-colors">Documents</a>
           <a href="/admin/" class="text-[#6B6B6B] hover:text-[#171717] transition-colors">Admin</a>
           <a
-            href="http://localhost:5173"
+            href="{{ READER_SITE_URL }}"
             target="_blank"
             rel="noopener noreferrer"
             class="border border-[#171717]/20 px-3 py-1.5 hover:border-[#E8752A] hover:text-[#E8752A] transition-colors"
@@ -55,7 +56,36 @@
             View Reader Site ↗
           </a>
         </nav>
+
+        <button
+          type="button"
+          onclick="document.getElementById('studio-mobile-nav').classList.toggle('hidden')"
+          class="md:hidden p-2 text-[#171717] hover:text-[#E8752A]"
+          aria-label="Toggle studio menu"
+        >
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
       </div>
+
+      <nav
+        id="studio-mobile-nav"
+        class="hidden md:hidden border-t border-[#171717]/10 bg-[#F7F4EE] px-6 py-4 flex flex-col space-y-3 text-xs uppercase tracking-[0.18em]"
+      >
+        <a href="{% url 'studio_list' %}" class="py-1.5 hover:text-[#E8752A]">Articles</a>
+        <a href="{% url 'studio_write' %}" class="py-1.5 hover:text-[#E8752A]">Write</a>
+        <a href="{% url 'studio_documents' %}" class="py-1.5 hover:text-[#E8752A]">Documents</a>
+        <a href="/admin/" class="py-1.5 text-[#6B6B6B] hover:text-[#171717]">Admin</a>
+        <a
+          href="{{ READER_SITE_URL }}"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="py-1.5 text-[#E8752A]"
+        >
+          View Reader Site ↗
+        </a>
+      </nav>
     </header>
 
     <main class="flex-1 max-w-6xl w-full mx-auto px-6 py-12">

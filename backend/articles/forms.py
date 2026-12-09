@@ -1,5 +1,5 @@
 from django import forms
-from .models import Article
+from .models import Article, Document
 
 
 class ArticleForm(forms.ModelForm):
@@ -31,3 +31,9 @@ class ArticleForm(forms.ModelForm):
 
     def clean_series_order(self):
         return self.cleaned_data.get('series_order') or 1
+
+
+class DocumentForm(forms.ModelForm):
+    class Meta:
+        model = Document
+        fields = ['title', 'description', 'category', 'file', 'is_published']

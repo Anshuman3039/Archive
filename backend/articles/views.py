@@ -10,9 +10,9 @@ from django.utils import timezone
 from django.views.decorators.http import require_POST
 from rest_framework import viewsets
 
-from .forms import ArticleForm
-from .models import Article
-from .serializers import ArticleSerializer
+from .forms import ArticleForm, DocumentForm
+from .models import Article, Document
+from .serializers import ArticleSerializer, DocumentSerializer
 
 
 class ArticleViewSet(viewsets.ReadOnlyModelViewSet):
@@ -50,6 +50,29 @@ class ArticleViewSet(viewsets.ReadOnlyModelViewSet):
                 | Q(excerpt__icontains=search_param)
                 | Q(content__icontains=search_param)
                 | Q(author__icontains=search_param)
+            )
+
+        return queryset
+
+
+class DocumentViewSet(viewsets.ReadOnlyModelViewSet):
+    """Public read-only API for published documents."""
+
+    serializer_class = DocumentSerializer
+
+    def get_queryset(self):
+        queryset = Document.objects.filter(is_published=True)
+        search_param = self.request.query_params.get('search')
+        category_param = self.request.query_params.get('category')
+
+        if category_param and category_param.lower() != 'all':
+            queryset = queryset.filter(category__iexact=category_param)
+
+        if search_param:
+            queryset = queryset.filter(
+                Q(title__icontains=search_param)
+                | Q(description__icontains=search_param)
+                | Q(category__icontains=search_param)
             )
 
         return queryset
@@ -189,3 +212,43 @@ def studio_upload_image(request):
     filename = f'{uuid.uuid4().hex[:12]}{ext}'
     saved_name = storage.save(filename, uploaded)
     return JsonResponse({'url': storage.url(saved_name)})
+
+
+@login_required(login_url='/admin/login/')
+def studio_documents(request):
+    if request.method == 'POST':
+        form = DocumentForm(request.POST, request.FILES)
+        if form.is_valid():
+            form.save()
+            return redirect('studio_documents')
+    else:
+        form = DocumentForm()
+
+    documents = Document.objects.all()
+    return render(
+        request,
+        'articles/studio_documents.html',
+        {
+            'form': form,
+            'documents': documents,
+        },
+    )
+
+
+@login_required(login_url='/admin/login/')
+@require_POST
+def studio_document_toggle(request, pk):
+    doc = get_object_or_404(Document, pk=pk)
+    doc.is_published = not doc.is_published
+    doc.save()
+    return redirect('studio_documents')
+
+
+@login_required(login_url='/admin/login/')
+@require_POST
+def studio_document_delete(request, pk):
+    doc = get_object_or_404(Document, pk=pk)
+    if doc.file:
+        doc.file.delete(save=False)
+    doc.delete()
+    return redirect('studio_documents')

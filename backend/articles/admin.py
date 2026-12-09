@@ -1,6 +1,6 @@
 from django.contrib import admin
 from django.utils import timezone
-from .models import Article
+from .models import Article, Document
 
 
 @admin.action(description='Publish selected articles')
@@ -21,3 +21,10 @@ class ArticleAdmin(admin.ModelAdmin):
     search_fields = ('title', 'subtitle', 'author', 'content')
     prepopulated_fields = {'slug': ('title',)}
     actions = [publish_selected, unpublish_selected]
+
+
+@admin.register(Document)
+class DocumentAdmin(admin.ModelAdmin):
+    list_display = ('title', 'category', 'is_published', 'created_at')
+    list_filter = ('is_published', 'category')
+    search_fields = ('title', 'description')

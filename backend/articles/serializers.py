@@ -1,5 +1,5 @@
 from rest_framework import serializers
-from .models import Article
+from .models import Article, Document
 
 
 class ArticleSerializer(serializers.ModelSerializer):
@@ -29,3 +29,27 @@ class ArticleSerializer(serializers.ModelSerializer):
             'published_at',
         ]
         read_only_fields = ['id', 'slug', 'read_time_minutes', 'created_at', 'updated_at', 'published_at']
+
+
+class DocumentSerializer(serializers.ModelSerializer):
+    file_url = serializers.SerializerMethodField()
+    file_name = serializers.ReadOnlyField()
+    file_extension = serializers.ReadOnlyField()
+    file_size = serializers.ReadOnlyField(source='file_size_display')
+
+    class Meta:
+        model = Document
+        fields = [
+            'id',
+            'title',
+            'description',
+            'category',
+            'file_url',
+            'file_name',
+            'file_extension',
+            'file_size',
+            'created_at',
+        ]
+
+    def get_file_url(self, obj):
+        return obj.file.url if obj.file else ''

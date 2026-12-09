@@ -1,10 +1,11 @@
 from datetime import timedelta
 from django.contrib.auth.models import User
+from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase
 from django.utils import timezone
 from rest_framework.test import APIClient
 
-from .models import Article
+from .models import Article, Document
 
 
 class ReadOnlyApiAndStudioTests(TestCase):
@@ -117,3 +118,32 @@ class ReadOnlyApiAndStudioTests(TestCase):
         res = self.api_client.get('/api/articles/')
         slugs = [a['slug'] for a in res.data]
         self.assertNotIn(future.slug, slugs)
+
+    def test_document_upload_and_read_only_api(self):
+        self.client.login(username='owner', password='secret-password-123')
+        sample_file = SimpleUploadedFile('notes.txt', b'Hello archive', content_type='text/plain')
+        upload_res = self.client.post(
+            '/studio/documents/',
+            {
+                'title': 'Sample Notes',
+                'description': 'Test file',
+                'category': 'Notes',
+                'file': sample_file,
+                'is_published': 'on',
+            },
+        )
+        self.assertEqual(upload_res.status_code, 302)
+        doc = Document.objects.get(title='Sample Notes')
+
+        api_res = self.api_client.get('/api/documents/')
+        self.assertEqual(api_res.status_code, 200)
+        self.assertEqual(len(api_res.data), 1)
+        self.assertEqual(api_res.data[0]['file_extension'], 'TXT')
+
+        # Public API rejects POST
+        post_res = self.api_client.post('/api/documents/', {'title': 'Nope'}, format='json')
+        self.assertEqual(post_res.status_code, 405)
+
+        # Clean up uploaded file
+        if doc.file:
+            doc.file.delete(save=False)

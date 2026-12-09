@@ -4,6 +4,7 @@ from . import feeds, views
 
 router = DefaultRouter()
 router.register(r'articles', views.ArticleViewSet, basename='article')
+router.register(r'documents', views.DocumentViewSet, basename='document')
 
 urlpatterns = [
     path('api/', include(router.urls)),
@@ -14,4 +15,7 @@ urlpatterns = [
     path('studio/toggle/<slug:slug>/', views.studio_toggle_publish, name='studio_toggle_publish'),
     path('studio/delete/<slug:slug>/', views.studio_delete, name='studio_delete'),
     path('studio/upload-image/', views.studio_upload_image, name='studio_upload_image'),
+    path('studio/documents/', views.studio_documents, name='studio_documents'),
+    path('studio/documents/toggle/<int:pk>/', views.studio_document_toggle, name='studio_document_toggle'),
+    path('studio/documents/delete/<int:pk>/', views.studio_document_delete, name='studio_document_delete'),
 ]

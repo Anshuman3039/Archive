@@ -1,0 +1,161 @@
+{% extends "articles/base.html" %}
+
+{% block title %}Editorial Studio — Documents{% endblock %}
+
+{% block content %}
+  <div class="border-b border-[#171717]/10 pb-8 mb-10">
+    <span class="text-[10px] font-bold text-[#E8752A] uppercase tracking-[0.28em] block mb-2">
+      Document Archive
+    </span>
+    <h1 class="font-serif text-4xl md:text-5xl text-[#171717] font-normal">
+      Upload &amp; Manage Files
+    </h1>
+  </div>
+
+  <!-- Upload Form -->
+  <section class="border border-[#171717]/15 bg-white/70 p-6 md:p-8 mb-12">
+    <h2 class="font-serif text-2xl text-[#171717] mb-6">Upload New Document</h2>
+
+    {% if form.errors %}
+      <div class="mb-6 p-4 border border-red-700/30 bg-red-700/5 text-sm text-red-900">
+        Please provide a valid title and file.
+      </div>
+    {% endif %}
+
+    <form method="post" enctype="multipart/form-data" class="space-y-6">
+      {% csrf_token %}
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div>
+          <label class="block text-[11px] font-semibold uppercase tracking-[0.2em] text-[#6B6B6B] mb-2">
+            Document Title *
+          </label>
+          <input
+            type="text"
+            name="title"
+            required
+            placeholder="e.g., Historical Timeline PDF"
+            class="w-full bg-white border border-[#171717]/15 px-4 py-3 text-sm text-[#171717] focus:outline-none focus:border-[#E8752A]"
+          />
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-semibold uppercase tracking-[0.2em] text-[#6B6B6B] mb-2">
+            Category
+          </label>
+          <input
+            type="text"
+            name="category"
+            value="Document"
+            placeholder="e.g., Research, Notes, Guide"
+            class="w-full bg-white border border-[#171717]/15 px-4 py-3 text-sm text-[#171717] focus:outline-none focus:border-[#E8752A]"
+          />
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-[11px] font-semibold uppercase tracking-[0.2em] text-[#6B6B6B] mb-2">
+          Description (optional)
+        </label>
+        <textarea
+          name="description"
+          rows="2"
+          placeholder="Brief description of what is inside this file..."
+          class="w-full bg-white border border-[#171717]/15 px-4 py-3 text-sm text-[#171717] focus:outline-none focus:border-[#E8752A]"
+        ></textarea>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
+        <div>
+          <label class="block text-[11px] font-semibold uppercase tracking-[0.2em] text-[#6B6B6B] mb-2">
+            Select File *
+          </label>
+          <input
+            type="file"
+            name="file"
+            required
+            class="w-full text-sm text-[#171717] file:mr-4 file:py-2.5 file:px-4 file:border-0 file:bg-[#171717] file:text-[#F7F4EE] file:text-xs file:uppercase file:tracking-[0.18em] hover:file:bg-[#E8752A]"
+          />
+        </div>
+
+        <label class="inline-flex items-center gap-3 cursor-pointer select-none pt-4">
+          <input type="checkbox" name="is_published" checked class="w-4 h-4 accent-[#E8752A]" />
+          <span class="text-xs uppercase tracking-[0.18em] text-[#171717]">
+            Publish immediately on reader site
+          </span>
+        </label>
+      </div>
+
+      <div>
+        <button
+          type="submit"
+          class="bg-[#E8752A] text-white hover:bg-[#171717] transition-colors px-7 py-3 text-xs font-semibold uppercase tracking-[0.2em]"
+        >
+          Upload Document
+        </button>
+      </div>
+    </form>
+  </section>
+
+  <!-- Uploaded Documents List -->
+  <section>
+    <h2 class="font-serif text-2xl text-[#171717] mb-6">Uploaded Files ({{ documents|length }})</h2>
+
+    {% if documents %}
+      <div class="divide-y divide-[#171717]/10 border-t border-b border-[#171717]/10">
+        {% for doc in documents %}
+          <div class="py-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div class="space-y-1 max-w-2xl">
+              <div class="flex items-center gap-3 text-[10px] uppercase tracking-[0.2em]">
+                <span class="px-2 py-0.5 font-bold {% if doc.is_published %}bg-[#16734A]/10 text-[#16734A]{% else %}bg-[#E8752A]/15 text-[#E8752A]{% endif %}">
+                  {% if doc.is_published %}Published{% else %}Hidden{% endif %}
+                </span>
+                <span class="text-[#6B6B6B]">{{ doc.category }}</span>
+                <span class="text-[#6B6B6B]">•</span>
+                <span class="text-[#6B6B6B]">{{ doc.file_extension }} • {{ doc.file_size_display }}</span>
+              </div>
+              <h3 class="font-serif text-xl text-[#171717]">{{ doc.title }}</h3>
+              {% if doc.description %}
+                <p class="text-xs text-[#6B6B6B]">{{ doc.description }}</p>
+              {% endif %}
+            </div>
+
+            <div class="flex flex-wrap items-center gap-3">
+              <a
+                href="{{ doc.file.url }}"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="px-3 py-1.5 text-[11px] uppercase tracking-[0.16em] text-[#171717] hover:text-[#E8752A]"
+              >
+                Open ↗
+              </a>
+              <form method="post" action="{% url 'studio_document_toggle' doc.pk %}">
+                {% csrf_token %}
+                <button
+                  type="submit"
+                  class="px-3.5 py-1.5 text-[11px] uppercase tracking-[0.16em] bg-[#171717] text-[#F7F4EE] hover:bg-[#E8752A] transition-colors"
+                >
+                  {% if doc.is_published %}Hide{% else %}Publish{% endif %}
+                </button>
+              </form>
+              <form
+                method="post"
+                action="{% url 'studio_document_delete' doc.pk %}"
+                onsubmit="return confirm('Delete this file permanently?');"
+              >
+                {% csrf_token %}
+                <button
+                  type="submit"
+                  class="px-3 py-1.5 text-[11px] uppercase tracking-[0.16em] text-[#6B6B6B] hover:text-red-700"
+                >
+                  Delete
+                </button>
+              </form>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="text-sm text-[#6B6B6B]">No documents uploaded yet.</p>
+    {% endif %}
+  </section>
+{% endblock %}

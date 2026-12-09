@@ -97,7 +97,7 @@
           <div class="flex flex-wrap items-center gap-3">
             {% if article.status == 'published' %}
               <a
-                href="http://localhost:5173/articles/{{ article.slug }}"
+                href="{{ READER_SITE_URL }}/articles/{{ article.slug }}"
                 target="_blank"
                 rel="noopener noreferrer"
                 class="px-3 py-1.5 text-[11px] uppercase tracking-[0.16em] text-[#6B6B6B] hover:text-[#E8752A]"

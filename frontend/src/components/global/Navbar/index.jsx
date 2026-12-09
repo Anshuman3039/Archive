@@ -174,12 +174,14 @@ export default function Navbar() {
                   to={link.path}
                   end={link.path === '/'}
                   className={({ isActive }) =>
-                    `font-serif text-3xl transition-colors ${
+                    `font-serif text-3xl transition-colors py-1 ${
                       isActive ? 'text-[#E8752A]' : 'text-[#171717] hover:text-[#E8752A]'
                     }`
                   }
                 >
-                  {link.name}
+                  {link.path === '/saved' && savedSlugs.length > 0
+                    ? `${link.name} (${savedSlugs.length})`
+                    : link.name}
                 </NavLink>
               ))}
             </nav>

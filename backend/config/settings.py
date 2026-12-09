@@ -57,6 +57,7 @@ TEMPLATES = [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
+                'articles.context_processors.reader_site',
             ],
         },
     },
@@ -110,6 +111,12 @@ CORS_ALLOWED_ORIGINS = [
     ).split(',')
     if origin.strip()
 ]
+
+READER_SITE_URL = (
+    os.environ.get('READER_SITE_URL')
+    or next((o for o in CORS_ALLOWED_ORIGINS if 'localhost' not in o and '127.0.0.1' not in o), None)
+    or 'http://localhost:5173'
+).rstrip('/')
 
 CSRF_TRUSTED_ORIGINS = [
     origin.strip()

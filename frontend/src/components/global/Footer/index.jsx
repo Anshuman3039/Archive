@@ -66,6 +66,14 @@ export default function Footer() {
               </li>
               <li>
                 <Link
+                  to="/documents"
+                  className="text-xs md:text-sm font-sans font-light text-[#F7F4EE] hover:text-[#E8752A] border-b border-transparent hover:border-[#E8752A] pb-0.5 transition-all duration-200"
+                >
+                  Documents
+                </Link>
+              </li>
+              <li>
+                <Link
                   to="/about"
                   className="text-xs md:text-sm font-sans font-light text-[#F7F4EE] hover:text-[#E8752A] border-b border-transparent hover:border-[#E8752A] pb-0.5 transition-all duration-200"
                 >

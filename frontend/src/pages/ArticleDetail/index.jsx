@@ -206,7 +206,7 @@ export default function ArticleDetailPage() {
             ← Back to Articles
           </Link>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
             {/* Theme Switcher */}
             <div className={`inline-flex border ${activeTheme.border}`} role="group" aria-label="Reading theme">
               {Object.entries(THEMES).map(([key, cfg]) => (
@@ -214,7 +214,7 @@ export default function ArticleDetailPage() {
                   key={key}
                   type="button"
                   onClick={() => setTheme(key)}
-                  className={`px-2.5 py-1 text-[10px] font-sans uppercase tracking-[0.16em] transition-colors ${
+                  className={`px-2.5 py-1.5 text-[10px] font-sans uppercase tracking-[0.16em] transition-colors ${
                     theme === key
                       ? 'bg-[#E8752A] text-white'
                       : `${activeTheme.muted} hover:text-[#E8752A]`
@@ -236,7 +236,7 @@ export default function ArticleDetailPage() {
                   key={opt.key}
                   type="button"
                   onClick={() => setFontSize(opt.key)}
-                  className={`px-2.5 py-1 text-[10px] font-sans font-semibold transition-colors ${
+                  className={`px-2.5 py-1.5 text-[10px] font-sans font-semibold transition-colors ${
                     fontSize === opt.key
                       ? 'bg-[#E8752A] text-white'
                       : `${activeTheme.muted} hover:text-[#E8752A]`
@@ -251,7 +251,7 @@ export default function ArticleDetailPage() {
             <button
               type="button"
               onClick={() => toggleBookmark(article.slug)}
-              className={`text-[11px] font-sans uppercase tracking-[0.18em] border px-3 py-1 transition-colors ${
+              className={`text-[11px] font-sans uppercase tracking-[0.18em] border px-3 py-1.5 transition-colors ${
                 saved
                   ? 'border-[#E8752A] text-[#E8752A] bg-[#E8752A]/10'
                   : `${activeTheme.border} ${activeTheme.muted} hover:text-[#E8752A]`
@@ -263,7 +263,7 @@ export default function ArticleDetailPage() {
             <button
               type="button"
               onClick={() => handleCopy('link')}
-              className={`text-[11px] font-sans uppercase tracking-[0.18em] ${activeTheme.muted} hover:text-[#E8752A] border ${activeTheme.border} px-3 py-1 transition-colors`}
+              className={`text-[11px] font-sans uppercase tracking-[0.18em] ${activeTheme.muted} hover:text-[#E8752A] border ${activeTheme.border} px-3 py-1.5 transition-colors`}
             >
               {copiedType === 'link' ? 'Link Copied' : 'Share'}
             </button>
@@ -271,7 +271,7 @@ export default function ArticleDetailPage() {
             <button
               type="button"
               onClick={() => handleCopy('citation')}
-              className={`text-[11px] font-sans uppercase tracking-[0.18em] ${activeTheme.muted} hover:text-[#E8752A] border ${activeTheme.border} px-3 py-1 transition-colors`}
+              className={`text-[11px] font-sans uppercase tracking-[0.18em] ${activeTheme.muted} hover:text-[#E8752A] border ${activeTheme.border} px-3 py-1.5 transition-colors`}
             >
               {copiedType === 'citation' ? 'Cited!' : 'Cite'}
             </button>
@@ -279,7 +279,7 @@ export default function ArticleDetailPage() {
             <button
               type="button"
               onClick={() => window.print()}
-              className={`text-[11px] font-sans uppercase tracking-[0.18em] ${activeTheme.muted} hover:text-[#E8752A] border ${activeTheme.border} px-3 py-1 transition-colors`}
+              className={`text-[11px] font-sans uppercase tracking-[0.18em] ${activeTheme.muted} hover:text-[#E8752A] border ${activeTheme.border} px-3 py-1.5 transition-colors`}
             >
               Print / Save PDF
             </button>

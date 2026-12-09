@@ -432,7 +432,7 @@ export default function MarkdownRenderer({
   const footnoteEntries = Object.entries(footnotes);
 
   return (
-    <div className={`space-y-6 font-sans ${sizeClass} ${bodyColor} leading-[1.85] font-light`}>
+    <div className={`space-y-6 font-sans ${sizeClass} ${bodyColor} leading-[1.85] font-light break-words`}>
       {blocks}
       {footnoteEntries.length > 0 && (
         <section
