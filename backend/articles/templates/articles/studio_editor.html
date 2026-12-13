@@ -673,19 +673,22 @@
           html.push(`<ul class="list-disc pl-6 space-y-1">${items.join('')}</ul>`);
         } else if (/^!\[([^\]]*)\]\(([^)\s]+)(?:\s+"([^"]*)")?\)$/.test(t)) {
           const m = t.match(/^!\[([^\]]*)\]\(([^)\s]+)(?:\s+"([^"]*)")?\)$/);
-          const alt = escapeHtml(m[1] || '');
-          const src = escapeHtml(m[2]);
-          const credit = escapeHtml(m[3] || '');
-          const captionParts = [];
-          if (alt && alt !== 'Article image') captionParts.push(alt);
-          if (credit) captionParts.push(`<span class="text-[#6B6B6B]">Credit: ${credit}</span>`);
-          html.push(
-            `<figure class="my-6"><img src="${src}" alt="${alt}" class="w-full max-h-80 object-cover bg-[#171717]/5" />${
-              captionParts.length
-                ? `<figcaption class="mt-2 text-xs text-[#6B6B6B] font-sans">${captionParts.join(' — ')}</figcaption>`
-                : ''
-            }</figure>`
-          );
+          const rawSrc = m[2];
+          if (/^(https?:\/\/|\/)/i.test(rawSrc)) {
+            const alt = escapeHtml(m[1] || '');
+            const src = escapeHtml(rawSrc);
+            const credit = escapeHtml(m[3] || '');
+            const captionParts = [];
+            if (alt && alt !== 'Article image') captionParts.push(alt);
+            if (credit) captionParts.push(`<span class="text-[#6B6B6B]">Credit: ${credit}</span>`);
+            html.push(
+              `<figure class="my-6"><img src="${src}" alt="${alt}" class="w-full max-h-80 object-cover bg-[#171717]/5" />${
+                captionParts.length
+                  ? `<figcaption class="mt-2 text-xs text-[#6B6B6B] font-sans">${captionParts.join(' — ')}</figcaption>`
+                  : ''
+              }</figure>`
+            );
+          }
           i++;
         } else if (t.startsWith('|') && i + 1 < lines.length && /^\|?\s*:?-{3,}/.test(lines[i + 1].trim())) {
           const splitRow = (row) => row.trim().replace(/^\||\|$/g, '').split('|').map((c) => c.trim());

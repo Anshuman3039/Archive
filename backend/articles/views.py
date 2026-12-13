@@ -202,8 +202,10 @@ def studio_delete(request, slug):
 
 
 ALLOWED_IMAGE_EXTS = {
-    '.jpg', '.jpeg', '.png', '.webp', '.gif', '.avif', '.svg', '.jfif', '.bmp', '.heic', '.heif', '.tif', '.tiff',
+    '.jpg', '.jpeg', '.png', '.webp', '.gif', '.avif', '.jfif', '.bmp', '.heic', '.heif', '.tif', '.tiff',
 }
+MAX_IMAGE_BYTES = 10 * 1024 * 1024
+MAX_DOC_BYTES = 25 * 1024 * 1024
 
 
 @login_required(login_url='/admin/login/')
@@ -212,9 +214,13 @@ def studio_upload_image(request):
     uploaded = request.FILES.get('image')
     if not uploaded:
         return JsonResponse({'error': 'No image file provided.'}, status=400)
+    if uploaded.size > MAX_IMAGE_BYTES:
+        return JsonResponse({'error': 'Image exceeds 10 MB limit.'}, status=400)
 
     ext = os.path.splitext(uploaded.name)[1].lower()
     content_type = (uploaded.content_type or '').lower()
+    if ext == '.svg' or 'svg' in content_type:
+        return JsonResponse({'error': 'SVG uploads are not allowed for security reasons.'}, status=400)
     if ext not in ALLOWED_IMAGE_EXTS and not content_type.startswith('image/'):
         return JsonResponse({'error': f'Unsupported image format ({ext or content_type}).'}, status=400)
     if not ext and '/' in content_type:
@@ -251,8 +257,10 @@ def studio_upload_image(request):
 def studio_documents(request):
     if request.method == 'POST':
         form = DocumentForm(request.POST, request.FILES)
+        uploaded_file = request.FILES.get('file')
+        if uploaded_file and uploaded_file.size > MAX_DOC_BYTES:
+            form.add_error('file', 'Document exceeds 25 MB limit.')
         if form.is_valid():
-            uploaded_file = request.FILES.get('file')
             if uploaded_file and os.environ.get('CLOUDINARY_URL'):
                 import cloudinary.uploader
 
