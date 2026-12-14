@@ -397,15 +397,18 @@ export default function MarkdownRenderer({
     while (
       i < lines.length &&
       lines[i].trim() !== '' &&
-      !lines[i].trim().startsWith('#') &&
+      !/^#{1,3}\s+/.test(lines[i].trim()) &&
       !lines[i].trim().startsWith('>') &&
       !lines[i].trim().startsWith('```') &&
       !/^!\[([^\]]*)\]\(([^)\s]+)(?:\s+"([^"]*)")?\)$/.test(lines[i].trim()) &&
-      !lines[i].trim().startsWith('|') &&
       !/^[-*]\s+/.test(lines[i].trim()) &&
       !/^\d+\.\s+/.test(lines[i].trim()) &&
       !/^(-{3,}|\*{3,}|_{3,})$/.test(lines[i].trim())
     ) {
+      paraLines.push(lines[i].trim());
+      i++;
+    }
+    if (paraLines.length === 0) {
       paraLines.push(lines[i].trim());
       i++;
     }
