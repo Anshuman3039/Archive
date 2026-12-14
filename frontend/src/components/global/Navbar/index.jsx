@@ -77,7 +77,7 @@ export default function Navbar() {
         <div className="max-w-7xl mx-auto px-6 md:px-12 flex items-center justify-between">
           <Link
             to="/"
-            className="inline-flex items-center gap-3 font-serif text-2xl tracking-[0.1em] text-[#171717] hover:opacity-80 transition-opacity focus-visible:outline-[#E8752A]"
+            className="inline-flex items-center gap-3 font-serif text-2xl tracking-[0.04em] text-[#171717] hover:opacity-80 transition-opacity focus-visible:outline-[#E8752A]"
             aria-label="Archive homepage"
           >
             <svg viewBox="0 0 96 96" className="w-7 h-7 text-[#B94E14] shrink-0" aria-hidden="true">
@@ -90,7 +90,7 @@ export default function Navbar() {
                 d="M19 52h58a5 5 0 0 1 5 5v26a5 5 0 0 1-5 5H19a5 5 0 0 1-5-5V57a5 5 0 0 1 5-5zM39.5 64h17a3.5 3.5 0 0 1 0 7h-17a3.5 3.5 0 0 1 0-7z"
               />
             </svg>
-            <span>ARCHIVE</span>
+            <span>Archive</span>
           </Link>
 
           <nav className="hidden md:flex items-center space-x-8" aria-label="Main navigation">
@@ -142,7 +142,7 @@ export default function Navbar() {
             aria-label="Mobile navigation"
           >
             <div className="flex items-center justify-between">
-              <span className="inline-flex items-center gap-2.5 font-serif text-2xl tracking-[0.1em] text-[#171717]">
+              <span className="inline-flex items-center gap-2.5 font-serif text-2xl tracking-[0.04em] text-[#171717]">
                 <svg viewBox="0 0 96 96" className="w-6 h-6 text-[#B94E14]" aria-hidden="true">
                   <rect x="24" y="8" width="48" height="6" rx="3" fill="currentColor" fillOpacity="0.35" />
                   <rect x="16" y="18" width="64" height="6" rx="3" fill="currentColor" fillOpacity="0.6" />
@@ -153,7 +153,7 @@ export default function Navbar() {
                     d="M19 52h58a5 5 0 0 1 5 5v26a5 5 0 0 1-5 5H19a5 5 0 0 1-5-5V57a5 5 0 0 1 5-5zM39.5 64h17a3.5 3.5 0 0 1 0 7h-17a3.5 3.5 0 0 1 0-7z"
                   />
                 </svg>
-                <span>ARCHIVE</span>
+                <span>Archive</span>
               </span>
               <button
                 ref={closeButtonRef}

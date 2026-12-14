@@ -305,7 +305,7 @@ export default function ArticleDetailPage() {
               d="M19 52h58a5 5 0 0 1 5 5v26a5 5 0 0 1-5 5H19a5 5 0 0 1-5-5V57a5 5 0 0 1 5-5zM39.5 64h17a3.5 3.5 0 0 1 0 7h-17a3.5 3.5 0 0 1 0-7z"
             />
           </svg>
-          <span className="font-serif text-lg tracking-[0.1em] text-[#171717]">ARCHIVE</span>
+          <span className="font-serif text-lg tracking-[0.04em] text-[#171717]">Archive</span>
         </div>
 
         <header className="mb-10">

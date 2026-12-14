@@ -14,7 +14,7 @@ export default function AboutPage() {
 
         <div className="space-y-6 font-sans text-base text-[#171717]/85 font-light leading-relaxed border-t border-[#171717]/10 pt-8">
           <p>
-            Hello, I&apos;m <strong className="font-semibold text-[#171717]">Anshuman Behera</strong>, the creator and writer behind The Editorial Archive.
+            Hello, I&apos;m <strong className="font-semibold text-[#171717]">Anshuman Behera</strong>, the creator and writer behind Archive.
           </p>
           <p>
             I&apos;m someone who enjoys exploring ideas, questioning perspectives, and understanding
@@ -32,7 +32,7 @@ export default function AboutPage() {
             the space to be expressed.
           </p>
           <p>
-            The Editorial Archive is a growing collection of my thoughts, discoveries, and
+            Archive is a growing collection of my thoughts, discoveries, and
             interests — created not just to publish, but to learn, reflect, and preserve ideas
             along the way.
           </p>
@@ -52,7 +52,7 @@ export default function AboutPage() {
             Get in Touch
           </h2>
           <p className="font-sans text-base text-[#171717]/85 font-light leading-relaxed">
-            The Editorial Archive is a personal publication by Anshuman Behera.
+            Archive is a personal publication by Anshuman Behera.
           </p>
           <p className="font-sans text-base text-[#171717]/85 font-light leading-relaxed">
             If you&apos;d like to share your thoughts, discuss an article, or get in touch regarding
