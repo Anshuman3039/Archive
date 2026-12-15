@@ -1,10 +1,12 @@
 from datetime import timedelta
+from unittest.mock import patch
 from django.contrib.auth.models import User
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase
 from django.utils import timezone
 from rest_framework.test import APIClient
 
+from .climate import parse_rss_xml
 from .models import Article, Document
 
 
@@ -147,3 +149,28 @@ class ReadOnlyApiAndStudioTests(TestCase):
         # Clean up uploaded file
         if doc.file:
             doc.file.delete(save=False)
+
+    def test_climate_rss_parser_and_endpoint(self):
+        sample_xml = b"""<?xml version="1.0" encoding="UTF-8"?>
+        <rss version="2.0" xmlns:media="http://search.yahoo.com/mrss/">
+          <channel>
+            <item>
+              <title>Global Warming Milestone</title>
+              <link>https://www.bbc.com/news/climate-1</link>
+              <description>&lt;p&gt;New climate report findings.&lt;/p&gt;</description>
+              <pubDate>Tue, 15 Dec 2026 08:00:00 GMT</pubDate>
+              <media:thumbnail url="https://ichef.bbci.co.uk/test.jpg" />
+            </item>
+          </channel>
+        </rss>"""
+        parsed = parse_rss_xml(sample_xml, 'BBC News')
+        self.assertEqual(len(parsed), 1)
+        self.assertEqual(parsed[0]['title'], 'Global Warming Milestone')
+        self.assertEqual(parsed[0]['summary'], 'New climate report findings.')
+        self.assertEqual(parsed[0]['image_url'], 'https://ichef.bbci.co.uk/test.jpg')
+
+        with patch('articles.views.fetch_climate_news', return_value=parsed):
+            res = self.api_client.get('/api/climate-news/')
+            self.assertEqual(res.status_code, 200)
+            self.assertEqual(len(res.json()), 1)
+            self.assertEqual(res.json()[0]['source'], 'BBC News')

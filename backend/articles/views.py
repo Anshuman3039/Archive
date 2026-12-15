@@ -10,6 +10,7 @@ from django.utils import timezone
 from django.views.decorators.http import require_POST
 from rest_framework import viewsets
 
+from .climate import fetch_climate_news
 from .forms import ArticleForm, DocumentForm
 from .models import Article, Document
 from .serializers import ArticleListSerializer, ArticleSerializer, DocumentSerializer
@@ -17,6 +18,14 @@ from .serializers import ArticleListSerializer, ArticleSerializer, DocumentSeria
 
 def health_check(request):
     return JsonResponse({'status': 'ok'})
+
+
+def climate_news_api(request):
+    items = fetch_climate_news()
+    source_filter = (request.GET.get('source') or '').strip()
+    if source_filter and source_filter.lower() != 'all':
+        items = [i for i in items if i['source'].lower() == source_filter.lower()]
+    return JsonResponse(items, safe=False)
 
 
 class ArticleViewSet(viewsets.ReadOnlyModelViewSet):

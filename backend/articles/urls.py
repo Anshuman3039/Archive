@@ -8,6 +8,7 @@ router.register(r'documents', views.DocumentViewSet, basename='document')
 
 urlpatterns = [
     path('health/', views.health_check, name='health_check'),
+    path('api/climate-news/', views.climate_news_api, name='climate_news_api'),
     path('api/', include(router.urls)),
     path('rss.xml', feeds.LatestArticlesFeed(), name='articles_rss'),
     path('studio/', views.studio_list, name='studio_list'),

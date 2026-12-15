@@ -5,6 +5,7 @@ import Footer from './components/global/Footer';
 import Home from './pages/Home';
 import ArticlesPage from './pages/Articles';
 import ArticleDetailPage from './pages/ArticleDetail';
+import ClimatePage from './pages/Climate';
 import DocumentsPage from './pages/Documents';
 import SavedPage from './pages/Saved';
 import AboutPage from './pages/About';
@@ -38,6 +39,7 @@ export default function App() {
             <Route path="/" element={<Home />} />
             <Route path="/articles" element={<ArticlesPage />} />
             <Route path="/articles/:slug" element={<ArticleDetailPage />} />
+            <Route path="/climate" element={<ClimatePage />} />
             <Route path="/documents" element={<DocumentsPage />} />
             <Route path="/saved" element={<SavedPage />} />
             <Route path="/about" element={<AboutPage />} />

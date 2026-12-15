@@ -6,6 +6,7 @@ import { useBookmarks } from '../../../hooks/useBookmarks';
 const NAV_LINKS = [
   { name: 'Home', path: '/' },
   { name: 'Articles', path: '/articles' },
+  { name: 'Climate', path: '/climate' },
   { name: 'Saved', path: '/saved' },
   { name: 'About', path: '/about' },
 ];
