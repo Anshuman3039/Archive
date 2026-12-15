@@ -5,20 +5,7 @@ export default function Footer() {
   const currentYear = new Date().getFullYear();
 
   return (
-    <footer
-      className="no-print relative w-full overflow-hidden py-20 md:py-28 px-6 md:px-12 bg-cover bg-center"
-      style={{
-        backgroundImage: "url('/images/hero-slide-3.jpg')",
-        backgroundAttachment: 'scroll',
-      }}
-    >
-      <div
-        className="absolute inset-0 z-0 pointer-events-none"
-        style={{
-          background:
-            'linear-gradient(to bottom, rgba(23, 23, 23, 0.72) 0%, rgba(23, 23, 23, 0.86) 100%)',
-        }}
-      />
+    <footer className="no-print relative w-full overflow-hidden py-20 md:py-28 px-6 md:px-12 bg-[#171717]">
 
       <div className="relative z-10 max-w-7xl mx-auto flex flex-col space-y-16 md:space-y-20">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-12 md:gap-8 items-start">
