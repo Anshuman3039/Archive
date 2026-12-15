@@ -22,6 +22,7 @@ class ArticleForm(forms.ModelForm):
             'cover_image_url',
             'cover_image_description',
             'cover_image_credit',
+            'cover_video_url',
             'excerpt',
             'content',
             'published_at',

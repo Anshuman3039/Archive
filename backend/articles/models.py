@@ -10,6 +10,9 @@ def strip_markdown(text):
     if not text:
         return ''
     cleaned = re.sub(r'```[\s\S]*?```', ' ', text)
+    cleaned = re.sub(r'^\s*:::(?:chapter|callout|split|timeline|slides|stats|compare|video)?[^\n]*$', '', cleaned, flags=re.MULTILINE)
+    cleaned = re.sub(r'^\s*:::\s*$', '', cleaned, flags=re.MULTILINE)
+    cleaned = re.sub(r'\[([^\]]+)\]\{[^}]+\}', r'\1', cleaned)
     cleaned = re.sub(r'^\s{0,3}\[\^[^\]]+\]:.*$', '', cleaned, flags=re.MULTILINE)
     cleaned = re.sub(r'\[\^[^\]]+\]', '', cleaned)
     cleaned = re.sub(r'^\s{0,3}(#{1,6}|>|[-*]|\d+\.)\s*', '', cleaned, flags=re.MULTILINE)
@@ -53,6 +56,7 @@ class Article(models.Model):
     cover_image_url = models.CharField(max_length=500, blank=True, default='/images/hero-slide-1.jpg')
     cover_image_description = models.CharField(max_length=400, blank=True)
     cover_image_credit = models.CharField(max_length=300, blank=True)
+    cover_video_url = models.CharField(max_length=500, blank=True)
     read_time_minutes = models.PositiveIntegerField(default=1)
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default=STATUS_DRAFT, db_index=True)
     featured = models.BooleanField(default=False)

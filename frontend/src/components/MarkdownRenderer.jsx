@@ -1,10 +1,24 @@
 import React from 'react';
 import { resolveMediaUrl } from '../api/articles';
+import {
+  CalloutBlock,
+  ChapterBlock,
+  CompareBlock,
+  GlossaryTerm,
+  SlidesBlock,
+  SplitStoryBlock,
+  StatsBlock,
+  TimelineBlock,
+  VideoBlock,
+} from './ImmersiveBlocks';
 
 export function stripMarkdown(text) {
   if (!text) return '';
   return text
     .replace(/```[\s\S]*?```/g, ' ')
+    .replace(/^\s*:::(?:chapter|callout|split|timeline|slides|stats|compare|video)?[^\n]*$/gm, '')
+    .replace(/^\s*:::\s*$/gm, '')
+    .replace(/\[([^\]]+)\]\{[^}]+\}/g, '$1')
     .replace(/^\s{0,3}\[\^[^\]]+\]:.*$/gm, '')
     .replace(/\[\^[^\]]+\]/g, '')
     .replace(/^\s{0,3}(#{1,6}|>|[-*]|\d+\.)\s*/gm, '')
@@ -29,7 +43,11 @@ export function extractHeadings(content) {
   const lines = content.replace(/\r\n/g, '\n').split('\n');
   for (const line of lines) {
     const t = line.trim();
-    if (t.startsWith('### ')) {
+    if (t.startsWith(':::chapter ')) {
+      const parts = t.slice(11).split('|').map((s) => s.trim());
+      const text = stripMarkdown(parts[1] || parts[0]);
+      if (text) headings.push({ level: 2, text, id: slugifyHeading(text) });
+    } else if (t.startsWith('### ')) {
       const text = stripMarkdown(t.slice(4));
       if (text) headings.push({ level: 3, text, id: slugifyHeading(text) });
     } else if (t.startsWith('## ')) {
@@ -49,7 +67,7 @@ function isSafeUrl(url) {
 
 function renderInline(text, keyPrefix = 'inline', footnotes = {}) {
   const tokens = [];
-  const pattern = /(\*\*[^*]+\*\*|\*[^*]+\*|`[^`]+`|\[\^[^\]]+\]|\[[^\]]+\]\([^)]+\))/g;
+  const pattern = /(\*\*[^*]+\*\*|\*[^*]+\*|`[^`]+`|\[\^[^\]]+\]|\[[^\]]+\]\{[^}]+\}|\[[^\]]+\]\([^)]+\))/g;
   let lastIndex = 0;
   let match;
   let idx = 0;
@@ -99,6 +117,11 @@ function renderInline(text, keyPrefix = 'inline', footnotes = {}) {
         );
       } else {
         tokens.push(token);
+      }
+    } else if (/^\[([^\]]+)\]\{([^}]+)\}$/.test(token)) {
+      const gMatch = token.match(/^\[([^\]]+)\]\{([^}]+)\}$/);
+      if (gMatch) {
+        tokens.push(<GlossaryTerm key={key} term={gMatch[1]} definition={gMatch[2]} />);
       }
     } else if (token.startsWith('[')) {
       const linkMatch = token.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
@@ -175,6 +198,120 @@ export default function MarkdownRenderer({
     const trimmed = line.trim();
 
     if (!trimmed) {
+      i++;
+      continue;
+    }
+
+    // Immersive ::: directives
+    if (trimmed.startsWith(':::chapter ')) {
+      const parts = trimmed.slice(11).split('|').map((s) => s.trim());
+      const eyebrow = parts[0] || 'Chapter';
+      const title = parts[1] || eyebrow;
+      blocks.push(
+        <ChapterBlock
+          key={`ch-${i}`}
+          id={slugifyHeading(title)}
+          eyebrow={eyebrow}
+          title={title}
+          isDark={isDark}
+        />
+      );
+      i++;
+      continue;
+    }
+
+    if (trimmed.startsWith(':::callout')) {
+      const title = trimmed.slice(10).trim() || 'Key Insight';
+      const bodyLines = [];
+      i++;
+      while (i < lines.length && lines[i].trim() !== ':::') {
+        if (lines[i].trim()) bodyLines.push(lines[i].trim());
+        i++;
+      }
+      i++;
+      blocks.push(
+        <CalloutBlock key={`callout-${i}`} title={title} isDark={isDark}>
+          {renderInline(bodyLines.join(' '), `callout-${i}`, footnotes)}
+        </CalloutBlock>
+      );
+      continue;
+    }
+
+    if (trimmed.startsWith(':::split ')) {
+      const parts = trimmed.slice(9).split('|').map((s) => s.trim());
+      const img = parts[0] || '';
+      const heading = parts[1] || '';
+      const story = parts.slice(2).join(' | ');
+      if (isSafeUrl(img)) {
+        blocks.push(
+          <SplitStoryBlock key={`split-${i}`} imageUrl={img} title={heading} isDark={isDark}>
+            {renderInline(story, `split-${i}`, footnotes)}
+          </SplitStoryBlock>
+        );
+      }
+      i++;
+      continue;
+    }
+
+    if (trimmed === ':::timeline') {
+      const items = [];
+      i++;
+      while (i < lines.length && lines[i].trim() !== ':::') {
+        const p = lines[i].trim().split('|').map((s) => s.trim());
+        if (p[0]) items.push({ date: p[0], title: p[1] || '', desc: p[2] || '' });
+        i++;
+      }
+      i++;
+      if (items.length) blocks.push(<TimelineBlock key={`tl-${i}`} items={items} isDark={isDark} />);
+      continue;
+    }
+
+    if (trimmed === ':::slides') {
+      const slides = [];
+      i++;
+      while (i < lines.length && lines[i].trim() !== ':::') {
+        const p = lines[i].trim().split('|').map((s) => s.trim());
+        if (p[0] && isSafeUrl(p[0])) slides.push({ image: p[0], title: p[1] || '', caption: p[2] || '' });
+        i++;
+      }
+      i++;
+      if (slides.length) blocks.push(<SlidesBlock key={`sl-${i}`} slides={slides} isDark={isDark} />);
+      continue;
+    }
+
+    if (trimmed === ':::stats') {
+      const stats = [];
+      i++;
+      while (i < lines.length && lines[i].trim() !== ':::') {
+        const p = lines[i].trim().split('|').map((s) => s.trim());
+        if (p[0]) stats.push({ value: p[0], label: p[1] || '' });
+        i++;
+      }
+      i++;
+      if (stats.length) blocks.push(<StatsBlock key={`st-${i}`} items={stats} isDark={isDark} />);
+      continue;
+    }
+
+    if (trimmed.startsWith(':::compare ')) {
+      const p = trimmed.slice(11).split('|').map((s) => s.trim());
+      if (isSafeUrl(p[0] || '') && isSafeUrl(p[2] || '')) {
+        blocks.push(
+          <CompareBlock
+            key={`cmp-${i}`}
+            beforeImg={p[0]}
+            beforeLabel={p[1] || 'Before'}
+            afterImg={p[2]}
+            afterLabel={p[3] || 'After'}
+          />
+        );
+      }
+      i++;
+      continue;
+    }
+
+    if (trimmed.startsWith(':::video ')) {
+      const url = trimmed.slice(9).trim();
+      if (isSafeUrl(url)) blocks.push(<VideoBlock key={`vid-${i}`} url={url} />);
       i++;
       continue;
     }
@@ -398,6 +535,7 @@ export default function MarkdownRenderer({
       i < lines.length &&
       lines[i].trim() !== '' &&
       !/^#{1,3}\s+/.test(lines[i].trim()) &&
+      !lines[i].trim().startsWith(':::') &&
       !lines[i].trim().startsWith('>') &&
       !lines[i].trim().startsWith('```') &&
       !/^!\[([^\]]*)\]\(([^)\s]+)(?:\s+"([^"]*)")?\)$/.test(lines[i].trim()) &&

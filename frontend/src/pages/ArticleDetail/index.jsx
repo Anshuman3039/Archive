@@ -1,8 +1,9 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { fetchArticle, fetchArticles, getCachedArticle, resolveMediaUrl } from '../../api/articles';
+import { fetchArticle, fetchArticles, getCachedArticle } from '../../api/articles';
 import ArticleCard, { formatEditorialDate } from '../../components/ArticleCard';
+import { CoverMedia } from '../../components/ImmersiveBlocks';
 import ListenPlayer from '../../components/ListenPlayer';
 import MarkdownRenderer, { extractHeadings } from '../../components/MarkdownRenderer';
 import { useBookmarks } from '../../hooks/useBookmarks';
@@ -44,6 +45,7 @@ export default function ArticleDetailPage() {
   const [progress, setProgress] = useState(0);
   const [theme, setTheme] = useState(() => localStorage.getItem('archive_reading_theme') || 'ivory');
   const [fontSize, setFontSize] = useState(() => localStorage.getItem('archive_reading_size') || 'md');
+  const [focusMode, setFocusMode] = useState(false);
   const [copiedType, setCopiedType] = useState('');
   const [loading, setLoading] = useState(() => !cachedInitial);
   const [error, setError] = useState('');
@@ -286,6 +288,18 @@ export default function ArticleDetailPage() {
 
             <button
               type="button"
+              onClick={() => setFocusMode((prev) => !prev)}
+              className={`text-[11px] font-sans uppercase tracking-[0.18em] border px-3 py-1.5 transition-colors ${
+                focusMode
+                  ? 'border-[#E8752A] bg-[#E8752A] text-white'
+                  : `${activeTheme.border} ${activeTheme.muted} hover:text-[#E8752A]`
+              }`}
+            >
+              {focusMode ? 'Exit Focus' : 'Focus'}
+            </button>
+
+            <button
+              type="button"
               onClick={() => window.print()}
               className={`text-[11px] font-sans uppercase tracking-[0.18em] ${activeTheme.muted} hover:text-[#E8752A] border ${activeTheme.border} px-3 py-1.5 transition-colors`}
             >
@@ -351,13 +365,14 @@ export default function ArticleDetailPage() {
           theme={activeTheme}
         />
 
-        {article.cover_image_url && (
+        {(article.cover_video_url || article.cover_image_url) && (
           <figure className="mb-12">
             <div className="overflow-hidden aspect-[16/9] bg-[#171717]/10">
-              <img
-                src={resolveMediaUrl(article.cover_image_url)}
+              <CoverMedia
+                videoUrl={article.cover_video_url}
+                imageUrl={article.cover_image_url}
                 alt={article.cover_image_description || article.title}
-                className="w-full h-full object-cover"
+                autoPlayLoop={false}
               />
             </div>
             {(article.cover_image_description || article.cover_image_credit) && (
@@ -469,7 +484,7 @@ export default function ArticleDetailPage() {
         </div>
       </motion.article>
 
-      {related.length > 0 && (
+      {related.length > 0 && !focusMode && (
         <section className={`no-print max-w-7xl mx-auto mt-20 pt-14 border-t ${activeTheme.border}`}>
           <span className="text-[10px] font-sans font-bold text-[#E8752A] uppercase tracking-[0.25em] block mb-2">
             Continue Reading

@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { fetchArticles, getCachedArticles, resolveMediaUrl } from '../../api/articles';
+import { fetchArticles, getCachedArticles } from '../../api/articles';
 import ArticleCard, { formatEditorialDate } from '../../components/ArticleCard';
+import { CoverMedia } from '../../components/ImmersiveBlocks';
 import { stripMarkdown } from '../../components/MarkdownRenderer';
 
 export default function Home() {
@@ -78,10 +79,10 @@ export default function Home() {
                 to={`/articles/${spotlight.slug}`}
                 className="lg:col-span-7 block overflow-hidden aspect-[16/10] bg-[#171717]/5 group"
               >
-                <img
-                  src={resolveMediaUrl(spotlight.cover_image_url) || '/images/hero-slide-1.jpg'}
+                <CoverMedia
+                  videoUrl={spotlight.cover_video_url}
+                  imageUrl={spotlight.cover_image_url}
                   alt={spotlight.cover_image_description || spotlight.title}
-                  fetchPriority="high"
                   className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
                 />
               </Link>

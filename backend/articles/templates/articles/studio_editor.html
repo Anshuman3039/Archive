@@ -172,18 +172,34 @@
       </div>
     </div>
 
-    <div>
-      <label class="block text-[11px] font-semibold uppercase tracking-[0.2em] text-[#6B6B6B] mb-2">
-        Cover Image Description (optional)
-      </label>
-      <input
-        type="text"
-        name="cover_image_description"
-        id="id_cover_image_description"
-        value="{{ form.cover_image_description.value|default:'' }}"
-        placeholder="Describe what is shown in the cover image..."
-        class="w-full bg-white/80 border border-[#171717]/15 px-4 py-3 text-sm text-[#171717] focus:outline-none focus:border-[#E8752A]"
-      />
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div>
+        <label class="block text-[11px] font-semibold uppercase tracking-[0.2em] text-[#6B6B6B] mb-2">
+          Cover Image Description (optional)
+        </label>
+        <input
+          type="text"
+          name="cover_image_description"
+          id="id_cover_image_description"
+          value="{{ form.cover_image_description.value|default:'' }}"
+          placeholder="Describe what is shown in the cover image..."
+          class="w-full bg-white/80 border border-[#171717]/15 px-4 py-3 text-sm text-[#171717] focus:outline-none focus:border-[#E8752A]"
+        />
+      </div>
+
+      <div>
+        <label class="block text-[11px] font-semibold uppercase tracking-[0.2em] text-[#6B6B6B] mb-2">
+          Hero / Cover Video URL (optional — MP4 or YouTube)
+        </label>
+        <input
+          type="text"
+          name="cover_video_url"
+          id="id_cover_video_url"
+          value="{{ form.cover_video_url.value|default:'' }}"
+          placeholder="https://...mp4 or https://youtube.com/watch?v=..."
+          class="w-full bg-white/80 border border-[#171717]/15 px-4 py-3 text-sm text-[#171717] focus:outline-none focus:border-[#E8752A]"
+        />
+      </div>
     </div>
 
     <div class="-mt-4">
@@ -232,6 +248,20 @@
             <button type="button" onclick="insertMd('\n---\n', '', '')" class="shrink-0 px-2.5 py-1.5 text-[11px] hover:text-[#E8752A]">Divider</button>
           </div>
         </div>
+      </div>
+
+      <!-- Immersive Storytelling Blocks Toolbar -->
+      <div class="flex items-center gap-1.5 overflow-x-auto sm:flex-wrap bg-[#F7F4EE] border border-[#171717]/15 px-3 py-2 mb-3">
+        <span class="shrink-0 text-[10px] font-bold uppercase tracking-[0.2em] text-[#E8752A] mr-1">Immersive:</span>
+        <button type="button" onclick="insertDirective('chapter')" class="shrink-0 px-2.5 py-1 text-[11px] border border-[#171717]/15 bg-white hover:border-[#E8752A] hover:text-[#E8752A]">+ Chapter</button>
+        <button type="button" onclick="insertDirective('callout')" class="shrink-0 px-2.5 py-1 text-[11px] border border-[#171717]/15 bg-white hover:border-[#E8752A] hover:text-[#E8752A]">+ Callout</button>
+        <button type="button" onclick="insertDirective('split')" class="shrink-0 px-2.5 py-1 text-[11px] border border-[#171717]/15 bg-white hover:border-[#E8752A] hover:text-[#E8752A]">+ Split Story</button>
+        <button type="button" onclick="insertDirective('timeline')" class="shrink-0 px-2.5 py-1 text-[11px] border border-[#171717]/15 bg-white hover:border-[#E8752A] hover:text-[#E8752A]">+ Timeline</button>
+        <button type="button" onclick="insertDirective('slides')" class="shrink-0 px-2.5 py-1 text-[11px] border border-[#171717]/15 bg-white hover:border-[#E8752A] hover:text-[#E8752A]">+ Slides</button>
+        <button type="button" onclick="insertDirective('stats')" class="shrink-0 px-2.5 py-1 text-[11px] border border-[#171717]/15 bg-white hover:border-[#E8752A] hover:text-[#E8752A]">+ Key Figures</button>
+        <button type="button" onclick="insertDirective('compare')" class="shrink-0 px-2.5 py-1 text-[11px] border border-[#171717]/15 bg-white hover:border-[#E8752A] hover:text-[#E8752A]">+ Before/After</button>
+        <button type="button" onclick="insertDirective('video')" class="shrink-0 px-2.5 py-1 text-[11px] border border-[#171717]/15 bg-white hover:border-[#E8752A] hover:text-[#E8752A]">+ Video</button>
+        <button type="button" onclick="insertMd('[', ']{Definition of this term}', 'term')" class="shrink-0 px-2.5 py-1 text-[11px] border border-[#171717]/15 bg-white hover:border-[#E8752A] hover:text-[#E8752A]">+ Glossary</button>
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -541,6 +571,21 @@
       updatePreview();
     }
 
+    function insertDirective(kind) {
+      const snippets = {
+        chapter: '\n:::chapter 01 | Chapter Title\n',
+        callout: '\n:::callout Key Insight\nWrite a highlighted insight or reflection here.\n:::\n',
+        split: '\n:::split /images/hero-slide-1.jpg | Section Heading | Write your story beside this photograph.\n',
+        timeline: '\n:::timeline\nc. 700 CE | Milestone One | Brief description of this era.\n11th Century | Milestone Two | Brief description of this turning point.\n:::\n',
+        slides: '\n:::slides\n/images/hero-slide-1.jpg | Slide One Title | Caption or photo credit\n/images/hero-slide-2.jpg | Slide Two Title | Caption or photo credit\n:::\n',
+        stats: '\n:::stats\n6°C | Evaporative Cooling\n1,200+ | Carved Steps\n900 Yrs | Living Heritage\n:::\n',
+        compare: '\n:::compare /images/hero-slide-1.jpg | Before | /images/hero-slide-2.jpg | After\n',
+        video: '\n:::video https://www.youtube.com/watch?v=dQw4w9WgXcQ\n',
+      };
+      insertMd(snippets[kind] || '', '', '');
+      updatePreview();
+    }
+
     // Auto-save & Keyboard shortcuts
     const AUTOSAVE_KEY = 'archive_studio_autosave_{{ article.slug|default:"new" }}';
     const studioForm = document.getElementById('studio-form');
@@ -627,6 +672,7 @@
 
     function renderInline(str) {
       return escapeHtml(str)
+        .replace(/\[([^\]]+)\]\{([^}]+)\}/g, '<span class="border-b border-dotted border-[#E8752A] text-[#E8752A]" title="$2">$1</span>')
         .replace(/\[([^\]]+)\]\((https?:\/\/[^)]+|\/[^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer" class="text-[#E8752A] underline">$1</a>')
         .replace(/\*\*([^*]+)\*\*/g, '<strong class="font-semibold text-[#171717]">$1</strong>')
         .replace(/\*([^*]+)\*/g, '<em class="italic">$1</em>')
@@ -648,7 +694,54 @@
       while (i < lines.length) {
         const t = lines[i].trim();
         if (!t) { i++; continue; }
-        if (t.startsWith('### ')) {
+        if (t.startsWith(':::chapter ')) {
+          const parts = t.slice(11).split('|').map((s) => s.trim());
+          const label = escapeHtml(parts[0] || 'Chapter');
+          const heading = escapeHtml(parts[1] || label);
+          html.push(`<div class="border-l-2 border-[#E8752A] pl-4 my-5"><span class="text-[10px] font-bold uppercase tracking-[0.24em] text-[#E8752A] block">${label}</span><h2 class="font-serif text-3xl text-[#171717]">${heading}</h2></div>`);
+          i++;
+        } else if (t.startsWith(':::callout')) {
+          const title = escapeHtml(t.slice(10).trim() || 'Key Insight');
+          const bodyLines = [];
+          i++;
+          while (i < lines.length && lines[i].trim() !== ':::') {
+            bodyLines.push(lines[i].trim());
+            i++;
+          }
+          i++;
+          html.push(`<aside class="bg-white/80 border border-[#171717]/10 border-l-4 border-l-[#E8752A] p-4 my-4"><span class="text-[10px] font-bold uppercase tracking-[0.2em] text-[#E8752A] block mb-1">${title}</span><p class="text-sm">${renderInline(bodyLines.join(' '))}</p></aside>`);
+        } else if (t.startsWith(':::split ')) {
+          const parts = t.slice(9).split('|').map((s) => s.trim());
+          const src = escapeHtml(parts[0] || '');
+          const heading = escapeHtml(parts[1] || '');
+          const story = renderInline(parts.slice(2).join(' | '));
+          html.push(`<div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-center my-5 border border-[#171717]/10 p-3 bg-white/40"><img src="${src}" class="w-full h-40 object-cover" /><div><h3 class="font-serif text-xl mb-1">${heading}</h3><p class="text-xs text-[#6B6B6B]">${story}</p></div></div>`);
+          i++;
+        } else if (t === ':::timeline') {
+          const entries = [];
+          i++;
+          while (i < lines.length && lines[i].trim() !== ':::') {
+            const p = lines[i].trim().split('|').map((s) => s.trim());
+            if (p[0]) entries.push(`<div class="pl-4 border-l border-[#E8752A] py-1"><span class="text-[10px] font-bold uppercase text-[#E8752A] block">${escapeHtml(p[0])}</span><strong class="font-serif text-base block">${escapeHtml(p[1] || '')}</strong><span class="text-xs text-[#6B6B6B]">${renderInline(p[2] || '')}</span></div>`);
+            i++;
+          }
+          i++;
+          html.push(`<div class="space-y-3 my-4">${entries.join('')}</div>`);
+        } else if (t === ':::slides' || t === ':::stats') {
+          const kind = t.slice(3).toUpperCase();
+          const rows = [];
+          i++;
+          while (i < lines.length && lines[i].trim() !== ':::') {
+            if (lines[i].trim()) rows.push(escapeHtml(lines[i].trim()));
+            i++;
+          }
+          i++;
+          html.push(`<div class="border border-[#171717]/15 bg-white/70 p-4 my-4"><span class="text-[10px] font-bold uppercase tracking-[0.2em] text-[#E8752A] block mb-2">${kind} BLOCK (${rows.length} items)</span><div class="text-xs text-[#6B6B6B] space-y-1">${rows.map((r) => `<div>• ${r}</div>`).join('')}</div></div>`);
+        } else if (t.startsWith(':::compare ') || t.startsWith(':::video ')) {
+          const kind = t.startsWith(':::compare ') ? 'BEFORE / AFTER SLIDER' : 'VIDEO EMBED';
+          html.push(`<div class="border border-[#171717]/15 bg-white/70 p-4 my-4 text-xs"><span class="text-[10px] font-bold uppercase tracking-[0.2em] text-[#E8752A] block mb-1">${kind}</span><span class="text-[#6B6B6B]">${escapeHtml(t)}</span></div>`);
+          i++;
+        } else if (t.startsWith('### ')) {
           html.push(`<h3 class="font-serif text-2xl text-[#171717] mt-4">${renderInline(t.slice(4))}</h3>`);
           i++;
         } else if (t.startsWith('## ')) {
