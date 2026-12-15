@@ -1,5 +1,7 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { BrowserRouter as Router, Routes, Route, Link } from 'react-router-dom';
+import { AnimatePresence } from 'framer-motion';
+import LoadingExperience from './components/global/LoadingExperience';
 import Navbar from './components/global/Navbar';
 import Footer from './components/global/Footer';
 import Home from './pages/Home';
@@ -30,9 +32,19 @@ function NotFoundPage() {
 }
 
 export default function App() {
+  const [showWelcome, setShowWelcome] = useState(
+    () => sessionStorage.getItem('archive_welcome_played') !== 'true'
+  );
+
   return (
     <Router>
       <div className="min-h-screen bg-[#F7F4EE] selection:bg-[#E8752A]/20 text-[#171717] font-sans antialiased flex flex-col">
+        <AnimatePresence>
+          {showWelcome && (
+            <LoadingExperience onComplete={() => setShowWelcome(false)} />
+          )}
+        </AnimatePresence>
+
         <Navbar />
         <div className="flex-1 w-full">
           <Routes>
