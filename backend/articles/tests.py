@@ -159,7 +159,7 @@ class ReadOnlyApiAndStudioTests(TestCase):
               <link>https://www.bbc.com/news/climate-1</link>
               <description>&lt;p&gt;New climate report findings.&lt;/p&gt;</description>
               <pubDate>Tue, 15 Dec 2026 08:00:00 GMT</pubDate>
-              <media:thumbnail url="https://ichef.bbci.co.uk/test.jpg" />
+              <media:thumbnail url="https://ichef.bbci.co.uk/ace/standard/240/cpsprodpb/test.jpg" />
             </item>
           </channel>
         </rss>"""
@@ -167,7 +167,10 @@ class ReadOnlyApiAndStudioTests(TestCase):
         self.assertEqual(len(parsed), 1)
         self.assertEqual(parsed[0]['title'], 'Global Warming Milestone')
         self.assertEqual(parsed[0]['summary'], 'New climate report findings.')
-        self.assertEqual(parsed[0]['image_url'], 'https://ichef.bbci.co.uk/test.jpg')
+        self.assertEqual(
+            parsed[0]['image_url'],
+            'https://ichef.bbci.co.uk/ace/standard/800/cpsprodpb/test.jpg',
+        )
 
         with patch('articles.views.fetch_climate_news', return_value=parsed):
             res = self.api_client.get('/api/climate-news/')

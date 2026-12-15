@@ -17,7 +17,7 @@ CLIMATE_FEEDS = [
     },
 ]
 
-CACHE_KEY = 'climate_rss_feed_v1'
+CACHE_KEY = 'climate_rss_feed_v2'
 CACHE_TTL_SECONDS = 900  # 15 minutes
 
 
@@ -45,6 +45,12 @@ def _is_http_url(url):
     return bool(url and re.match(r'^https?://', url.strip(), re.IGNORECASE))
 
 
+def _upgrade_image_resolution(url):
+    if 'ichef.bbci.co.uk' in url:
+        return re.sub(r'(/ace/standard/|/news/)\d+/', r'\g<1>800/', url)
+    return url
+
+
 def _extract_image(item):
     for elem in item.iter():
         tag = elem.tag.lower()
@@ -52,7 +58,7 @@ def _extract_image(item):
             url = (elem.attrib.get('url') or '').strip()
             media_type = (elem.attrib.get('type') or '').lower()
             if _is_http_url(url) and (not media_type or media_type.startswith('image/') or tag.endswith('thumbnail')):
-                return url
+                return _upgrade_image_resolution(url)
     return ''
 
 
@@ -99,6 +105,19 @@ def fetch_climate_news():
         key=lambda x: x.get('published_at') or datetime.min.replace(tzinfo=timezone.utc).isoformat(),
         reverse=True,
     )
-    if combined:
-        cache.set(CACHE_KEY, combined, CACHE_TTL_SECONDS)
-    return combined
+
+    deduped = []
+    seen_urls = set()
+    seen_titles = set()
+    for item in combined:
+        clean_url = item['link'].split('?', 1)[0].split('#', 1)[0].rstrip('/').lower()
+        clean_title = item['title'].strip().lower()
+        if clean_url in seen_urls or clean_title in seen_titles:
+            continue
+        seen_urls.add(clean_url)
+        seen_titles.add(clean_title)
+        deduped.append(item)
+
+    if deduped:
+        cache.set(CACHE_KEY, deduped, CACHE_TTL_SECONDS)
+    return deduped

@@ -1,6 +1,6 @@
 const API_ORIGIN = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '');
 const CLIMATE_API = `${API_ORIGIN}/api/climate-news/`;
-const CACHE_KEY = 'archive_climate_cache_v1';
+const CACHE_KEY = 'archive_climate_cache_v2';
 
 export function getCachedClimateNews() {
   try {
