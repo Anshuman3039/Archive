@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { fetchArticle, fetchArticles, getCachedArticle, resolveMediaUrl } from '../../api/articles';
 import ArticleCard, { formatEditorialDate } from '../../components/ArticleCard';
+import ListenPlayer from '../../components/ListenPlayer';
 import MarkdownRenderer, { extractHeadings } from '../../components/MarkdownRenderer';
 import { useBookmarks } from '../../hooks/useBookmarks';
 
@@ -342,6 +343,13 @@ export default function ArticleDetailPage() {
             <span>{formatEditorialDate(article.published_at || article.created_at)}</span>
           </div>
         </header>
+
+        <ListenPlayer
+          title={article.title}
+          subtitle={article.subtitle}
+          content={article.content}
+          theme={activeTheme}
+        />
 
         {article.cover_image_url && (
           <figure className="mb-12">
