@@ -250,66 +250,80 @@ export function StatsBlock({ items, isDark }) {
   );
 }
 
-export function CompareBlock({ beforeImg, beforeLabel, afterImg, afterLabel }) {
+export function CompareBlock({ beforeImg, beforeLabel, afterImg, afterLabel, credit }) {
   const [pos, setPos] = useState(50);
 
   return (
-    <div className="my-10 relative overflow-hidden aspect-[16/9] border border-[#171717]/15 select-none">
-      <img
-        src={resolveMediaUrl(afterImg)}
-        alt={afterLabel || 'After'}
-        className="absolute inset-0 w-full h-full object-cover"
-      />
-      <div
-        className="absolute inset-0 overflow-hidden"
-        style={{ clipPath: `inset(0 ${100 - pos}% 0 0)` }}
-      >
+    <figure className="my-10">
+      <div className="relative overflow-hidden aspect-[16/9] border border-[#171717]/15 select-none">
         <img
-          src={resolveMediaUrl(beforeImg)}
-          alt={beforeLabel || 'Before'}
-          className="w-full h-full object-cover"
+          src={resolveMediaUrl(afterImg)}
+          alt={afterLabel || 'After'}
+          className="absolute inset-0 w-full h-full object-cover"
+        />
+        <div
+          className="absolute inset-0 overflow-hidden"
+          style={{ clipPath: `inset(0 ${100 - pos}% 0 0)` }}
+        >
+          <img
+            src={resolveMediaUrl(beforeImg)}
+            alt={beforeLabel || 'Before'}
+            className="w-full h-full object-cover"
+          />
+        </div>
+        <span className="absolute top-3 left-3 bg-[#171717]/75 text-[#F7F4EE] px-2.5 py-1 text-[10px] font-sans uppercase tracking-[0.18em]">
+          {beforeLabel || 'Before'}
+        </span>
+        <span className="absolute top-3 right-3 bg-[#171717]/75 text-[#F7F4EE] px-2.5 py-1 text-[10px] font-sans uppercase tracking-[0.18em]">
+          {afterLabel || 'After'}
+        </span>
+        <div className="absolute top-0 bottom-0 w-0.5 bg-white pointer-events-none" style={{ left: `${pos}%` }}>
+          <div className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-[#E8752A] text-white flex items-center justify-center text-xs shadow-md">
+            ↔
+          </div>
+        </div>
+        <input
+          type="range"
+          min="0"
+          max="100"
+          value={pos}
+          aria-label="Compare before and after images"
+          onChange={(e) => setPos(Number(e.target.value))}
+          className="absolute inset-0 w-full h-full opacity-0 cursor-ew-resize z-10"
         />
       </div>
-      <span className="absolute top-3 left-3 bg-[#171717]/75 text-[#F7F4EE] px-2.5 py-1 text-[10px] font-sans uppercase tracking-[0.18em]">
-        {beforeLabel || 'Before'}
-      </span>
-      <span className="absolute top-3 right-3 bg-[#171717]/75 text-[#F7F4EE] px-2.5 py-1 text-[10px] font-sans uppercase tracking-[0.18em]">
-        {afterLabel || 'After'}
-      </span>
-      <div className="absolute top-0 bottom-0 w-0.5 bg-white pointer-events-none" style={{ left: `${pos}%` }}>
-        <div className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-[#E8752A] text-white flex items-center justify-center text-xs shadow-md">
-          ↔
-        </div>
-      </div>
-      <input
-        type="range"
-        min="0"
-        max="100"
-        value={pos}
-        aria-label="Compare before and after images"
-        onChange={(e) => setPos(Number(e.target.value))}
-        className="absolute inset-0 w-full h-full opacity-0 cursor-ew-resize z-10"
-      />
-    </div>
+      {credit && (
+        <figcaption className="mt-2.5 text-center text-xs font-sans italic text-[#6B6B6B]">
+          Credit: {credit}
+        </figcaption>
+      )}
+    </figure>
   );
 }
 
-export function VideoBlock({ url }) {
+export function VideoBlock({ url, credit }) {
   const yt = getYouTubeEmbedUrl(url);
   return (
-    <div className="my-10 aspect-video bg-[#171717] overflow-hidden border border-[#171717]/15">
-      {yt ? (
-        <iframe
-          src={yt}
-          title="Embedded video"
-          className="w-full h-full border-0"
-          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-          allowFullScreen
-        />
-      ) : (
-        <video src={resolveMediaUrl(url)} controls playsInline className="w-full h-full object-cover" />
+    <figure className="my-10">
+      <div className="aspect-video bg-[#171717] overflow-hidden border border-[#171717]/15">
+        {yt ? (
+          <iframe
+            src={yt}
+            title="Embedded video"
+            className="w-full h-full border-0"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allowFullScreen
+          />
+        ) : (
+          <video src={resolveMediaUrl(url)} controls playsInline className="w-full h-full object-cover" />
+        )}
+      </div>
+      {credit && (
+        <figcaption className="mt-2.5 text-center text-xs font-sans italic text-[#6B6B6B]">
+          Credit: {credit}
+        </figcaption>
       )}
-    </div>
+    </figure>
   );
 }
 

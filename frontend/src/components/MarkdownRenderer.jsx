@@ -302,6 +302,7 @@ export default function MarkdownRenderer({
             beforeLabel={p[1] || 'Before'}
             afterImg={p[2]}
             afterLabel={p[3] || 'After'}
+            credit={p[4] || ''}
           />
         );
       }
@@ -310,8 +311,10 @@ export default function MarkdownRenderer({
     }
 
     if (trimmed.startsWith(':::video ')) {
-      const url = trimmed.slice(9).trim();
-      if (isSafeUrl(url)) blocks.push(<VideoBlock key={`vid-${i}`} url={url} />);
+      const p = trimmed.slice(9).split('|').map((s) => s.trim());
+      const url = p[0] || '';
+      const credit = p[1] || '';
+      if (isSafeUrl(url)) blocks.push(<VideoBlock key={`vid-${i}`} url={url} credit={credit} />);
       i++;
       continue;
     }

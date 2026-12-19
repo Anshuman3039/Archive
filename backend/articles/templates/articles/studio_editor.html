@@ -447,6 +447,11 @@
         </div>
       </div>
 
+      <div>
+        <label class="block text-[10px] font-semibold uppercase tracking-[0.2em] text-[#6B6B6B] mb-1.5">Video Credit / Source (optional)</label>
+        <input id="modal-video-credit" type="text" placeholder="e.g., Video by Wikimedia Commons / CC BY-SA" class="w-full bg-white border border-[#171717]/15 px-3 py-2.5 text-sm focus:outline-none focus:border-[#E8752A]" />
+      </div>
+
       <div class="flex justify-end gap-3 pt-2">
         <button type="button" onclick="closeVideoModal()" class="px-4 py-2 text-xs uppercase tracking-[0.18em] text-[#6B6B6B] hover:text-[#171717]">Cancel</button>
         <button type="button" onclick="insertVideoFromModal()" class="px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.18em] bg-[#E8752A] text-white hover:bg-[#171717] transition-colors">Insert Video</button>
@@ -505,6 +510,11 @@
             </label>
           </div>
           <input id="compare-after-label" type="text" placeholder="After Label (default: After)" value="After" class="mt-2 w-full bg-white border border-[#171717]/15 px-3 py-2 text-sm focus:outline-none focus:border-[#E8752A]" />
+        </div>
+
+        <div>
+          <label class="block text-[10px] font-semibold uppercase tracking-[0.2em] text-[#6B6B6B] mb-1.5">Credit / Source (optional)</label>
+          <input id="compare-credit" type="text" placeholder="e.g., Photos by Wikimedia Commons / CC BY-SA" class="w-full bg-white border border-[#171717]/15 px-3 py-2 text-sm focus:outline-none focus:border-[#E8752A]" />
         </div>
       </div>
 
@@ -630,9 +640,12 @@
 
     function insertVideoFromModal() {
       const url = document.getElementById('modal-video-url').value.trim();
+      const credit = document.getElementById('modal-video-credit').value.trim().replace(/\|/g, '-');
       if (!url || url === 'Uploading video...') return;
-      insertMd(`\n:::video ${url}\n`, '', '');
+      const line = credit ? `\n:::video ${url} | ${credit}\n` : `\n:::video ${url}\n`;
+      insertMd(line, '', '');
       document.getElementById('modal-video-url').value = '';
+      document.getElementById('modal-video-credit').value = '';
       closeVideoModal();
       updatePreview();
     }
@@ -741,12 +754,17 @@
       const afterUrl = document.getElementById('compare-after-url').value.trim();
       const beforeLabel = (document.getElementById('compare-before-label').value.trim() || 'Before').replace(/\|/g, '-');
       const afterLabel = (document.getElementById('compare-after-label').value.trim() || 'After').replace(/\|/g, '-');
+      const credit = document.getElementById('compare-credit').value.trim().replace(/\|/g, '-');
       if (!beforeUrl || !afterUrl || beforeUrl === 'Uploading...' || afterUrl === 'Uploading...') return;
-      insertMd(`\n:::compare ${beforeUrl} | ${beforeLabel} | ${afterUrl} | ${afterLabel}\n`, '', '');
+      const line = credit
+        ? `\n:::compare ${beforeUrl} | ${beforeLabel} | ${afterUrl} | ${afterLabel} | ${credit}\n`
+        : `\n:::compare ${beforeUrl} | ${beforeLabel} | ${afterUrl} | ${afterLabel}\n`;
+      insertMd(line, '', '');
       document.getElementById('compare-before-url').value = '';
       document.getElementById('compare-after-url').value = '';
       document.getElementById('compare-before-label').value = 'Before';
       document.getElementById('compare-after-label').value = 'After';
+      document.getElementById('compare-credit').value = '';
       closeCompareModal();
       updatePreview();
     }

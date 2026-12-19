@@ -457,6 +457,16 @@ export default function ArticleDetailPage() {
             </div>
           )}
 
+          {/* Screen Article Attribution & Copyright */}
+          <div className={`no-print mt-12 pt-6 border-t ${activeTheme.border} flex flex-wrap items-center justify-between gap-3 text-xs font-sans ${activeTheme.muted}`}>
+            <span>
+              &copy; {article.published_at ? new Date(article.published_at).getFullYear() : new Date().getFullYear()} {article.author || 'Anshuman'} &middot; Archive. All rights reserved.
+            </span>
+            <span className="uppercase tracking-[0.18em] text-[10px]">
+              {article.category}
+            </span>
+          </div>
+
           {/* Print / PDF Copyright Footer */}
           <footer className="hidden print:block mt-14 pt-6 border-t border-[#171717]/20 text-center space-y-1.5">
             <div className="inline-flex items-center justify-center gap-2">
