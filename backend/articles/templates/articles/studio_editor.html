@@ -191,14 +191,20 @@
         <label class="block text-[11px] font-semibold uppercase tracking-[0.2em] text-[#6B6B6B] mb-2">
           Hero / Cover Video URL (optional — MP4 or YouTube)
         </label>
-        <input
-          type="text"
-          name="cover_video_url"
-          id="id_cover_video_url"
-          value="{{ form.cover_video_url.value|default:'' }}"
-          placeholder="https://...mp4 or https://youtube.com/watch?v=..."
-          class="w-full bg-white/80 border border-[#171717]/15 px-4 py-3 text-sm text-[#171717] focus:outline-none focus:border-[#E8752A]"
-        />
+        <div class="flex gap-2">
+          <input
+            type="text"
+            name="cover_video_url"
+            id="id_cover_video_url"
+            value="{{ form.cover_video_url.value|default:'' }}"
+            placeholder="https://...mp4 or https://youtube.com/watch?v=..."
+            class="flex-1 bg-white/80 border border-[#171717]/15 px-4 py-3 text-sm text-[#171717] focus:outline-none focus:border-[#E8752A]"
+          />
+          <label class="cursor-pointer bg-[#171717] text-[#F7F4EE] hover:bg-[#E8752A] transition-colors px-4 py-3 text-[11px] font-semibold uppercase tracking-[0.16em] flex items-center whitespace-nowrap">
+            Upload
+            <input type="file" accept="video/mp4,video/webm,video/quicktime,video/*" class="hidden" onchange="uploadCoverVideoFile(this)" />
+          </label>
+        </div>
       </div>
     </div>
 
@@ -257,10 +263,10 @@
         <button type="button" onclick="insertDirective('callout')" class="shrink-0 px-2.5 py-1 text-[11px] border border-[#171717]/15 bg-white hover:border-[#E8752A] hover:text-[#E8752A]">+ Callout</button>
         <button type="button" onclick="insertDirective('split')" class="shrink-0 px-2.5 py-1 text-[11px] border border-[#171717]/15 bg-white hover:border-[#E8752A] hover:text-[#E8752A]">+ Split Story</button>
         <button type="button" onclick="insertDirective('timeline')" class="shrink-0 px-2.5 py-1 text-[11px] border border-[#171717]/15 bg-white hover:border-[#E8752A] hover:text-[#E8752A]">+ Timeline</button>
-        <button type="button" onclick="insertDirective('slides')" class="shrink-0 px-2.5 py-1 text-[11px] border border-[#171717]/15 bg-white hover:border-[#E8752A] hover:text-[#E8752A]">+ Slides</button>
+        <button type="button" onclick="openSlidesModal()" class="shrink-0 px-2.5 py-1 text-[11px] border border-[#171717]/15 bg-white hover:border-[#E8752A] hover:text-[#E8752A]">+ Slides</button>
         <button type="button" onclick="insertDirective('stats')" class="shrink-0 px-2.5 py-1 text-[11px] border border-[#171717]/15 bg-white hover:border-[#E8752A] hover:text-[#E8752A]">+ Key Figures</button>
-        <button type="button" onclick="insertDirective('compare')" class="shrink-0 px-2.5 py-1 text-[11px] border border-[#171717]/15 bg-white hover:border-[#E8752A] hover:text-[#E8752A]">+ Before/After</button>
-        <button type="button" onclick="insertDirective('video')" class="shrink-0 px-2.5 py-1 text-[11px] border border-[#171717]/15 bg-white hover:border-[#E8752A] hover:text-[#E8752A]">+ Video</button>
+        <button type="button" onclick="openCompareModal()" class="shrink-0 px-2.5 py-1 text-[11px] border border-[#171717]/15 bg-white hover:border-[#E8752A] hover:text-[#E8752A]">+ Before/After</button>
+        <button type="button" onclick="openVideoModal()" class="shrink-0 px-2.5 py-1 text-[11px] border border-[#171717]/15 bg-white hover:border-[#E8752A] hover:text-[#E8752A]">+ Video</button>
         <button type="button" onclick="insertMd('[', ']{Definition of this term}', 'term')" class="shrink-0 px-2.5 py-1 text-[11px] border border-[#171717]/15 bg-white hover:border-[#E8752A] hover:text-[#E8752A]">+ Glossary</button>
       </div>
 
@@ -422,6 +428,93 @@
     </div>
   </div>
 
+  <!-- Video Upload / Embed Modal -->
+  <div id="video-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#171717]/50 px-4">
+    <div class="bg-[#F7F4EE] border border-[#171717]/15 max-w-lg w-full p-6 md:p-8 shadow-xl space-y-5">
+      <div class="flex items-center justify-between border-b border-[#171717]/10 pb-3">
+        <h3 class="font-serif text-2xl text-[#171717]">Insert Video</h3>
+        <button type="button" onclick="closeVideoModal()" class="text-xs uppercase tracking-widest text-[#6B6B6B] hover:text-[#171717]">Close</button>
+      </div>
+
+      <div>
+        <label class="block text-[10px] font-semibold uppercase tracking-[0.2em] text-[#6B6B6B] mb-1.5">Video URL (YouTube / MP4) or Upload</label>
+        <div class="flex gap-2">
+          <input id="modal-video-url" type="text" placeholder="https://youtube.com/watch?v=... or upload MP4" class="flex-1 bg-white border border-[#171717]/15 px-3 py-2.5 text-sm focus:outline-none focus:border-[#E8752A]" />
+          <label class="cursor-pointer bg-[#171717] text-[#F7F4EE] hover:bg-[#E8752A] transition-colors px-3 py-2.5 text-[10px] font-semibold uppercase tracking-[0.16em] flex items-center whitespace-nowrap">
+            Upload
+            <input type="file" accept="video/mp4,video/webm,video/quicktime,video/*" class="hidden" onchange="uploadModalVideoFile(this)" />
+          </label>
+        </div>
+      </div>
+
+      <div class="flex justify-end gap-3 pt-2">
+        <button type="button" onclick="closeVideoModal()" class="px-4 py-2 text-xs uppercase tracking-[0.18em] text-[#6B6B6B] hover:text-[#171717]">Cancel</button>
+        <button type="button" onclick="insertVideoFromModal()" class="px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.18em] bg-[#E8752A] text-white hover:bg-[#171717] transition-colors">Insert Video</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slides Builder Modal -->
+  <div id="slides-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#171717]/50 px-4">
+    <div class="bg-[#F7F4EE] border border-[#171717]/15 max-w-2xl w-full p-6 md:p-8 shadow-xl space-y-5 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-[#171717]/10 pb-3">
+        <h3 class="font-serif text-2xl text-[#171717]">Build Story Slides</h3>
+        <button type="button" onclick="closeSlidesModal()" class="text-xs uppercase tracking-widest text-[#6B6B6B] hover:text-[#171717]">Close</button>
+      </div>
+
+      <div id="slides-rows" class="space-y-4"></div>
+
+      <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[#171717]/10">
+        <button type="button" onclick="addSlideRow()" class="px-4 py-2 text-xs uppercase tracking-[0.16em] border border-[#171717]/20 hover:border-[#E8752A] hover:text-[#E8752A]">+ Add Slide</button>
+        <div class="flex gap-3">
+          <button type="button" onclick="closeSlidesModal()" class="px-4 py-2 text-xs uppercase tracking-[0.18em] text-[#6B6B6B] hover:text-[#171717]">Cancel</button>
+          <button type="button" onclick="insertSlidesFromModal()" class="px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.18em] bg-[#E8752A] text-white hover:bg-[#171717] transition-colors">Insert Slides</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Before / After Compare Modal -->
+  <div id="compare-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#171717]/50 px-4">
+    <div class="bg-[#F7F4EE] border border-[#171717]/15 max-w-lg w-full p-6 md:p-8 shadow-xl space-y-5">
+      <div class="flex items-center justify-between border-b border-[#171717]/10 pb-3">
+        <h3 class="font-serif text-2xl text-[#171717]">Before / After Comparison</h3>
+        <button type="button" onclick="closeCompareModal()" class="text-xs uppercase tracking-widest text-[#6B6B6B] hover:text-[#171717]">Close</button>
+      </div>
+
+      <div class="space-y-4">
+        <div>
+          <label class="block text-[10px] font-semibold uppercase tracking-[0.2em] text-[#6B6B6B] mb-1.5">Before Image URL * or Upload</label>
+          <div class="flex gap-2">
+            <input id="compare-before-url" type="text" placeholder="https://... or upload image" class="flex-1 bg-white border border-[#171717]/15 px-3 py-2.5 text-sm focus:outline-none focus:border-[#E8752A]" />
+            <label class="cursor-pointer bg-[#171717] text-[#F7F4EE] hover:bg-[#E8752A] transition-colors px-3 py-2.5 text-[10px] font-semibold uppercase tracking-[0.16em] flex items-center whitespace-nowrap">
+              Upload
+              <input type="file" accept="image/*" class="hidden" onchange="uploadCompareImage(this, 'compare-before-url')" />
+            </label>
+          </div>
+          <input id="compare-before-label" type="text" placeholder="Before Label (default: Before)" value="Before" class="mt-2 w-full bg-white border border-[#171717]/15 px-3 py-2 text-sm focus:outline-none focus:border-[#E8752A]" />
+        </div>
+
+        <div>
+          <label class="block text-[10px] font-semibold uppercase tracking-[0.2em] text-[#6B6B6B] mb-1.5">After Image URL * or Upload</label>
+          <div class="flex gap-2">
+            <input id="compare-after-url" type="text" placeholder="https://... or upload image" class="flex-1 bg-white border border-[#171717]/15 px-3 py-2.5 text-sm focus:outline-none focus:border-[#E8752A]" />
+            <label class="cursor-pointer bg-[#171717] text-[#F7F4EE] hover:bg-[#E8752A] transition-colors px-3 py-2.5 text-[10px] font-semibold uppercase tracking-[0.16em] flex items-center whitespace-nowrap">
+              Upload
+              <input type="file" accept="image/*" class="hidden" onchange="uploadCompareImage(this, 'compare-after-url')" />
+            </label>
+          </div>
+          <input id="compare-after-label" type="text" placeholder="After Label (default: After)" value="After" class="mt-2 w-full bg-white border border-[#171717]/15 px-3 py-2 text-sm focus:outline-none focus:border-[#E8752A]" />
+        </div>
+      </div>
+
+      <div class="flex justify-end gap-3 pt-2">
+        <button type="button" onclick="closeCompareModal()" class="px-4 py-2 text-xs uppercase tracking-[0.18em] text-[#6B6B6B] hover:text-[#171717]">Cancel</button>
+        <button type="button" onclick="insertCompareFromModal()" class="px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.18em] bg-[#E8752A] text-white hover:bg-[#171717] transition-colors">Insert Comparison</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     const contentEl = document.getElementById('id_content');
     const titleEl = document.getElementById('id_title');
@@ -472,6 +565,190 @@
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Upload failed');
       return data.url;
+    }
+
+    async function uploadVideoToBackend(file) {
+      const formData = new FormData();
+      formData.append('video', file);
+      const csrf = document.querySelector('[name=csrfmiddlewaretoken]').value;
+      const res = await fetch('{% url "studio_upload_video" %}', {
+        method: 'POST',
+        headers: { 'X-CSRFToken': csrf },
+        body: formData,
+      });
+      const contentType = res.headers.get('content-type') || '';
+      if (!contentType.includes('application/json')) {
+        throw new Error(`Video upload failed (${res.status}). Please refresh the page and try again.`);
+      }
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Video upload failed');
+      return data.url;
+    }
+
+    async function uploadCoverVideoFile(input) {
+      if (!input.files || !input.files[0]) return;
+      const target = document.getElementById('id_cover_video_url');
+      const prev = target.value;
+      target.value = 'Uploading video...';
+      try {
+        target.value = await uploadVideoToBackend(input.files[0]);
+      } catch (err) {
+        target.value = prev;
+        alert(err.message);
+      } finally {
+        input.value = '';
+      }
+    }
+
+    async function uploadModalVideoFile(input) {
+      if (!input.files || !input.files[0]) return;
+      const target = document.getElementById('modal-video-url');
+      const prev = target.value;
+      target.value = 'Uploading video...';
+      try {
+        target.value = await uploadVideoToBackend(input.files[0]);
+      } catch (err) {
+        target.value = prev;
+        alert(err.message);
+      } finally {
+        input.value = '';
+      }
+    }
+
+    function openVideoModal() {
+      const modal = document.getElementById('video-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.getElementById('modal-video-url').focus();
+    }
+
+    function closeVideoModal() {
+      const modal = document.getElementById('video-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function insertVideoFromModal() {
+      const url = document.getElementById('modal-video-url').value.trim();
+      if (!url || url === 'Uploading video...') return;
+      insertMd(`\n:::video ${url}\n`, '', '');
+      document.getElementById('modal-video-url').value = '';
+      closeVideoModal();
+      updatePreview();
+    }
+
+    function addSlideRow(imgVal = '', titleVal = '', captionVal = '') {
+      const container = document.getElementById('slides-rows');
+      const row = document.createElement('div');
+      row.className = 'p-4 border border-[#171717]/15 bg-white/80 space-y-3 slide-row';
+      row.innerHTML = `
+        <div class="flex gap-2">
+          <input type="text" placeholder="Image URL * or upload" value="${escapeHtml(imgVal)}" class="slide-img flex-1 bg-white border border-[#171717]/15 px-3 py-2 text-sm focus:outline-none focus:border-[#E8752A]" />
+          <label class="cursor-pointer bg-[#171717] text-[#F7F4EE] hover:bg-[#E8752A] transition-colors px-3 py-2 text-[10px] font-semibold uppercase tracking-[0.16em] flex items-center whitespace-nowrap">
+            Upload
+            <input type="file" accept="image/*" class="hidden" onchange="uploadSlideImage(this)" />
+          </label>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <input type="text" placeholder="Slide Title (optional)" value="${escapeHtml(titleVal)}" class="slide-title bg-white border border-[#171717]/15 px-3 py-2 text-sm focus:outline-none focus:border-[#E8752A]" />
+          <input type="text" placeholder="Caption / Credit (optional)" value="${escapeHtml(captionVal)}" class="slide-caption bg-white border border-[#171717]/15 px-3 py-2 text-sm focus:outline-none focus:border-[#E8752A]" />
+        </div>
+      `;
+      container.appendChild(row);
+    }
+
+    async function uploadSlideImage(input) {
+      if (!input.files || !input.files[0]) return;
+      const row = input.closest('.slide-row');
+      const imgInput = row.querySelector('.slide-img');
+      const prev = imgInput.value;
+      imgInput.value = 'Uploading...';
+      try {
+        imgInput.value = await uploadImageToBackend(input.files[0]);
+      } catch (err) {
+        imgInput.value = prev;
+        alert(err.message);
+      } finally {
+        input.value = '';
+      }
+    }
+
+    function openSlidesModal() {
+      const container = document.getElementById('slides-rows');
+      if (!container.children.length) {
+        addSlideRow();
+        addSlideRow();
+      }
+      const modal = document.getElementById('slides-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeSlidesModal() {
+      const modal = document.getElementById('slides-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function insertSlidesFromModal() {
+      const rows = Array.from(document.querySelectorAll('#slides-rows .slide-row'));
+      const lines = [];
+      rows.forEach((row) => {
+        const img = row.querySelector('.slide-img').value.trim();
+        const title = row.querySelector('.slide-title').value.trim().replace(/\|/g, '-');
+        const caption = row.querySelector('.slide-caption').value.trim().replace(/\|/g, '-');
+        if (img && img !== 'Uploading...') {
+          lines.push(`${img} | ${title} | ${caption}`);
+        }
+      });
+      if (!lines.length) return;
+      insertMd(`\n:::slides\n${lines.join('\n')}\n:::\n`, '', '');
+      document.getElementById('slides-rows').innerHTML = '';
+      closeSlidesModal();
+      updatePreview();
+    }
+
+    function openCompareModal() {
+      const modal = document.getElementById('compare-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.getElementById('compare-before-url').focus();
+    }
+
+    function closeCompareModal() {
+      const modal = document.getElementById('compare-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    async function uploadCompareImage(input, targetId) {
+      if (!input.files || !input.files[0]) return;
+      const urlInput = document.getElementById(targetId);
+      const prev = urlInput.value;
+      urlInput.value = 'Uploading...';
+      try {
+        urlInput.value = await uploadImageToBackend(input.files[0]);
+      } catch (err) {
+        urlInput.value = prev;
+        alert(err.message);
+      } finally {
+        input.value = '';
+      }
+    }
+
+    function insertCompareFromModal() {
+      const beforeUrl = document.getElementById('compare-before-url').value.trim();
+      const afterUrl = document.getElementById('compare-after-url').value.trim();
+      const beforeLabel = (document.getElementById('compare-before-label').value.trim() || 'Before').replace(/\|/g, '-');
+      const afterLabel = (document.getElementById('compare-after-label').value.trim() || 'After').replace(/\|/g, '-');
+      if (!beforeUrl || !afterUrl || beforeUrl === 'Uploading...' || afterUrl === 'Uploading...') return;
+      insertMd(`\n:::compare ${beforeUrl} | ${beforeLabel} | ${afterUrl} | ${afterLabel}\n`, '', '');
+      document.getElementById('compare-before-url').value = '';
+      document.getElementById('compare-after-url').value = '';
+      document.getElementById('compare-before-label').value = 'Before';
+      document.getElementById('compare-after-label').value = 'After';
+      closeCompareModal();
+      updatePreview();
     }
 
     async function uploadCoverFile(input) {

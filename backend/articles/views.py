@@ -213,7 +213,9 @@ def studio_delete(request, slug):
 ALLOWED_IMAGE_EXTS = {
     '.jpg', '.jpeg', '.png', '.webp', '.gif', '.avif', '.jfif', '.bmp', '.heic', '.heif', '.tif', '.tiff',
 }
+ALLOWED_VIDEO_EXTS = {'.mp4', '.webm', '.mov', '.m4v'}
 MAX_IMAGE_BYTES = 10 * 1024 * 1024
+MAX_VIDEO_BYTES = 50 * 1024 * 1024
 MAX_DOC_BYTES = 25 * 1024 * 1024
 
 
@@ -257,6 +259,49 @@ def studio_upload_image(request):
 
     upload_dir = os.path.join(settings.MEDIA_ROOT, 'uploads')
     storage = FileSystemStorage(location=upload_dir, base_url=f'{settings.MEDIA_URL}uploads/')
+    filename = f'{uuid.uuid4().hex[:12]}{ext}'
+    saved_name = storage.save(filename, uploaded)
+    return JsonResponse({'url': storage.url(saved_name)})
+
+
+@login_required(login_url='/admin/login/')
+@require_POST
+def studio_upload_video(request):
+    uploaded = request.FILES.get('video')
+    if not uploaded:
+        return JsonResponse({'error': 'No video file provided.'}, status=400)
+    if uploaded.size > MAX_VIDEO_BYTES:
+        return JsonResponse({'error': 'Video exceeds 50 MB limit.'}, status=400)
+
+    ext = os.path.splitext(uploaded.name)[1].lower()
+    content_type = (uploaded.content_type or '').lower()
+    if ext not in ALLOWED_VIDEO_EXTS and not content_type.startswith('video/'):
+        return JsonResponse({'error': f'Unsupported video format ({ext or content_type}).'}, status=400)
+    if not ext and '/' in content_type:
+        ext = '.' + content_type.split('/', 1)[1].split('+', 1)[0]
+
+    cloudinary_url = (os.environ.get('CLOUDINARY_URL') or '').strip()
+    if cloudinary_url.startswith('CLOUDINARY_URL='):
+        cloudinary_url = cloudinary_url.split('=', 1)[1].strip()
+        os.environ['CLOUDINARY_URL'] = cloudinary_url
+
+    if cloudinary_url:
+        try:
+            import cloudinary
+            import cloudinary.uploader
+
+            cloudinary.config(cloudinary_url=cloudinary_url)
+            result = cloudinary.uploader.upload(
+                uploaded,
+                folder='archive/videos',
+                resource_type='video',
+            )
+            return JsonResponse({'url': result['secure_url']})
+        except Exception as exc:
+            return JsonResponse({'error': f'Cloudinary video upload failed: {exc}'}, status=500)
+
+    upload_dir = os.path.join(settings.MEDIA_ROOT, 'videos')
+    storage = FileSystemStorage(location=upload_dir, base_url=f'{settings.MEDIA_URL}videos/')
     filename = f'{uuid.uuid4().hex[:12]}{ext}'
     saved_name = storage.save(filename, uploaded)
     return JsonResponse({'url': storage.url(saved_name)})
