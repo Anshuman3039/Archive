@@ -20,10 +20,10 @@ export default function ArticleCard({ article, index = 0 }) {
 
   return (
     <motion.article
-      initial={{ opacity: 0, y: 18 }}
+      initial={{ opacity: 0, y: 14 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.15 }}
-      transition={{ duration: 0.45, delay: Math.min(index * 0.06, 0.24) }}
+      viewport={{ once: true, amount: 0.08 }}
+      transition={{ duration: 0.45, delay: Math.min(index * 0.05, 0.2), ease: [0.22, 1, 0.36, 1] }}
       className="group flex flex-col border-b border-[#171717]/10 pb-8"
     >
       <Link

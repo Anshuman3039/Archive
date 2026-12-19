@@ -25,7 +25,7 @@ export default function Navbar() {
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 20);
     };
-    window.addEventListener('scroll', handleScroll);
+    window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
@@ -69,7 +69,7 @@ export default function Navbar() {
       </a>
 
       <header
-        className={`no-print fixed top-0 left-0 right-0 z-40 transition-all duration-300 ${
+        className={`no-print fixed top-0 left-0 right-0 z-40 transition-[background-color,box-shadow,padding] duration-300 ease-out ${
           isScrolled
             ? 'bg-[#F7F4EE]/95 backdrop-blur-md shadow-sm border-b border-[#171717]/5 py-3'
             : 'bg-[#F7F4EE]/80 backdrop-blur-sm border-b border-[#171717]/5 py-5'
@@ -133,11 +133,11 @@ export default function Navbar() {
         {isMobileMenuOpen && (
           <motion.div
             ref={drawerRef}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.25 }}
-            className="fixed inset-0 z-50 bg-[#F7F4EE] flex flex-col justify-between p-8 md:hidden"
+            initial={{ opacity: 0, y: -16 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -12 }}
+            transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
+            className="fixed inset-0 z-50 bg-[#F7F4EE] flex flex-col p-8 md:hidden will-change-transform"
             role="dialog"
             aria-modal="true"
             aria-label="Mobile navigation"
@@ -159,7 +159,7 @@ export default function Navbar() {
               <button
                 ref={closeButtonRef}
                 onClick={() => setIsMobileMenuOpen(false)}
-                className="p-2 text-[#171717] hover:text-[#E8752A]"
+                className="p-2 text-[#171717] hover:text-[#E8752A] transition-colors"
                 aria-label="Close navigation menu"
               >
                 <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -168,28 +168,30 @@ export default function Navbar() {
               </button>
             </div>
 
-            <nav className="flex flex-col space-y-6 my-auto">
-              {NAV_LINKS.map((link) => (
-                <NavLink
+            <nav className="flex flex-col space-y-6 my-auto pb-12">
+              {NAV_LINKS.map((link, idx) => (
+                <motion.div
                   key={link.path}
-                  to={link.path}
-                  end={link.path === '/'}
-                  className={({ isActive }) =>
-                    `font-serif text-3xl transition-colors py-1 ${
-                      isActive ? 'text-[#E8752A]' : 'text-[#171717] hover:text-[#E8752A]'
-                    }`
-                  }
+                  initial={{ opacity: 0, x: -12 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ duration: 0.28, delay: 0.05 + idx * 0.04, ease: [0.22, 1, 0.36, 1] }}
                 >
-                  {link.path === '/saved' && savedSlugs.length > 0
-                    ? `${link.name} (${savedSlugs.length})`
-                    : link.name}
-                </NavLink>
+                  <NavLink
+                    to={link.path}
+                    end={link.path === '/'}
+                    className={({ isActive }) =>
+                      `block font-serif text-3xl transition-colors py-1 ${
+                        isActive ? 'text-[#E8752A]' : 'text-[#171717] hover:text-[#E8752A]'
+                      }`
+                    }
+                  >
+                    {link.path === '/saved' && savedSlugs.length > 0
+                      ? `${link.name} (${savedSlugs.length})`
+                      : link.name}
+                  </NavLink>
+                </motion.div>
               ))}
             </nav>
-
-            <p className="text-[11px] font-sans uppercase tracking-[0.2em] text-[#6B6B6B]">
-              The Editorial Archive
-            </p>
           </motion.div>
         )}
       </AnimatePresence>
