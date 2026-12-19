@@ -15,6 +15,7 @@ const CATEGORIES = [
   'Food',
   'Ideas',
   'Essay',
+  'Article',
 ];
 
 export default function ArticlesPage() {

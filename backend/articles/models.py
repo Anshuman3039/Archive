@@ -41,6 +41,7 @@ class Article(models.Model):
         ('Food', 'Food'),
         ('Ideas', 'Ideas'),
         ('Essay', 'Essay'),
+        ('Article', 'Article'),
     ]
 
     title = models.CharField(max_length=255)
